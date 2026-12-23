@@ -23,7 +23,7 @@ export function deviceContext(req: FastifyRequest, reply: FastifyReply, cookies:
     deviceToken = randomToken(32);
     cookies.setDevice(reply, deviceToken);
   }
-  const ip = clientIp(req, config.trustCloudflare);
+  const ip = clientIp(req, config);
   return {
     ip,
     userAgent: req.headers['user-agent'],

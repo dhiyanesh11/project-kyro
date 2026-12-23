@@ -26,10 +26,16 @@ export function networkOf(ip: string): string {
   return `${full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-/** Real client IP. Only trust Cloudflare's header when the origin is reachable solely via Cloudflare. */
-export function clientIp(req: FastifyRequest, trustCf: boolean): string {
-  const cf = trustCf ? req.headers['cf-connecting-ip'] : undefined;
-  return typeof cf === 'string' && cf.length <= 45 ? cf : req.ip;
+export const PROXY_HEADER = 'x-ark-proxy';
+
+/**
+ * Real client IP. Headers can be faked, so they only count when nobody can reach this server directly:
+ *  - TRUST_CF: a Cloudflare tunnel is the only way in
+ *  - PROXY_SECRET: every request has shown the secret by now; Vercel puts the visitor first in the list
+ */
+export function clientIp(req: FastifyRequest, config: Pick<AppConfig, 'trustCloudflare' | 'proxySecret'>): string {
+  const from = config.trustCloudflare ? req.headers['cf-connecting-ip'] : config.proxySecret ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0]!.trim() : undefined;
+  return typeof from === 'string' && from && from.length <= 45 ? from : req.ip;
 }
 
 function requestOrigin(req: FastifyRequest): string | undefined {
@@ -45,6 +51,16 @@ function requestOrigin(req: FastifyRequest): string | undefined {
 }
 
 export default fp<{ config: AppConfig; cookies: Cookies }>(async (app: FastifyInstance, { config, cookies }) => {
+  // Behind Vercel: only requests the website forwarded. The host's own health check stays open.
+  const secret = config.proxySecret;
+  if (secret) {
+    app.addHook('onRequest', async (req) => {
+      if (req.url === '/healthz') return;
+      const shown = req.headers[PROXY_HEADER];
+      if (typeof shown !== 'string' || !safeEqual(shown, secret)) throw new AppError(403, 'not_here', 'Open the website instead.');
+    });
+  }
+
   await app.register(helmet, {
     contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } },
     crossOriginResourcePolicy: { policy: 'same-site' },
@@ -67,7 +83,7 @@ export default fp<{ config: AppConfig; cookies: Cookies }>(async (app: FastifyIn
     // general limit only stops floods. Sensitive routes have their own limits.
     max: 1500,
     timeWindow: '1 minute',
-    keyGenerator: (req) => networkOf(clientIp(req, config.trustCloudflare)),
+    keyGenerator: (req) => networkOf(clientIp(req, config)),
     errorResponseBuilder: (_req, ctx) =>
       new AppError(429, 'rate_limited', 'Slow down a little and try again.', undefined, Math.ceil(ctx.ttl / 1000)),
   });

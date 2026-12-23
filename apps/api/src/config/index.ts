@@ -24,6 +24,8 @@ const EnvSchema = z.object({
   COOKIE_DOMAIN: optional,
   COOKIE_SECURE: bool,
   TRUST_CF: bool,
+  PROXY_SECRET: optional,
+  RENDER: optional, // set by Render itself
   JWT_ISSUER: z.string().default('http://localhost:8787'),
   JWT_AUDIENCE: z.string().default('ark100k'),
   JWT_PRIVATE_JWK: optional,
@@ -67,6 +69,8 @@ export interface AppConfig {
   webOrigins: string[];
   cookie: { domain: string | undefined; secure: boolean };
   trustCloudflare: boolean;
+  /** Set when the website forwards /api to this server (Vercel). Requests without it are refused. */
+  proxySecret: string | undefined;
   jwt: { issuer: string; audience: string; privateJwk: JWK };
   otpPepper: Buffer;
   emailEncKey: Buffer;
@@ -142,7 +146,8 @@ export async function loadConfig(overrides: Record<string, string | undefined> =
     webOrigins: env.WEB_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean),
     cookie: { domain: env.COOKIE_DOMAIN, secure: env.COOKIE_SECURE },
     trustCloudflare: env.TRUST_CF,
-    jwt: { issuer: env.JWT_ISSUER, audience: env.JWT_AUDIENCE, privateJwk: JSON.parse(secrets.JWT_PRIVATE_JWK) as JWK },
+    proxySecret: env.PROXY_SECRET,
+    jwt: { issuer: env.JWT_ISSUER, audience: env.JWT_AUDIENCE, privateJwk: JSON.parse(unquote(secrets.JWT_PRIVATE_JWK)) as JWK },
     otpPepper: key32('OTP_PEPPER', secrets.OTP_PEPPER),
     emailEncKey: key32('EMAIL_ENC_KEY', secrets.EMAIL_ENC_KEY),
     emailHmacKey: key32('EMAIL_HMAC_KEY', secrets.EMAIL_HMAC_KEY),
@@ -154,6 +159,9 @@ export async function loadConfig(overrides: Record<string, string | undefined> =
     showCodes: env.NODE_ENV === 'development' && !env.SMTP_HOST,
   };
 }
+
+/** In a .env file the key needs quotes; pasted into a hosting dashboard they become part of the value. */
+const unquote = (v: string) => v.trim().replace(/^'([\s\S]*)'$/, '$1');
 
 function mailAccounts(env: z.infer<typeof EnvSchema>): MailAccount[] {
   const list: MailAccount[] = [];
@@ -176,6 +184,9 @@ function productionProblems(env: z.infer<typeof EnvSchema>): string[] {
   if (!env.WEB_ORIGINS.trim()) out.push('WEB_ORIGINS is empty');
   if (placeholder(env.JWT_ISSUER) || !env.JWT_ISSUER.startsWith('https://')) out.push('JWT_ISSUER must be the live API address, like https://api.yourdomain.in');
   if (placeholder(env.MAIL_FROM)) out.push('MAIL_FROM must use your own domain');
+  if (env.PROXY_SECRET && env.PROXY_SECRET.length < 32) out.push('PROXY_SECRET must be at least 32 characters');
+  if (env.RENDER && !env.PROXY_SECRET) out.push('PROXY_SECRET is empty: use the same value here and on Vercel');
+  if (env.PROXY_SECRET && env.TRUST_CF) out.push('Use TRUST_CF or PROXY_SECRET, not both');
   if (!env.TURNSTILE_SECRET) out.push('TURNSTILE_SECRET is empty: without the human check, bots can use up your daily emails (write "off" to run without it anyway)');
   if (env.SMTP_HOST && (!env.SMTP_USER || !env.SMTP_PASS)) out.push('SMTP_USER and SMTP_PASS are needed to send codes');
   return out;

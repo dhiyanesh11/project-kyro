@@ -1,7 +1,9 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { hashArt, site } from './build/site';
+import { hashArt, site, type SiteOptions } from './build/site';
+import { vercelProblems } from './build/vercel';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -19,17 +21,21 @@ function checkDeploy(env: Record<string, string>): void {
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, here('.'), 'VITE_');
   if (process.env.ARK_DEPLOY) checkDeploy(env);
+  const onVercel = !!process.env.VERCEL && command === 'build';
   const artVersion = command === 'build' ? hashArt(here('public/ship'), here('public/img')) : 'dev';
+  const options: SiteOptions = {
+    siteUrl: (env.VITE_SITE_URL || (onVercel && process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/+$/, ''),
+    apiUrl: env.VITE_API_URL ?? '',
+    adsense: !!env.VITE_ADSENSE_CLIENT,
+    artVersion,
+    host: onVercel ? 'vercel' : 'cloudflare',
+  };
+  if (onVercel) {
+    const problems = vercelProblems(env, process.env, options, readFileSync(here('../../vercel.json'), 'utf8'));
+    if (problems.length) throw new Error(`Not ready for Vercel:\n- ${problems.join('\n- ')}`);
+  }
   return {
-    plugins: [
-      react(),
-      site({
-        siteUrl: (env.VITE_SITE_URL ?? '').replace(/\/+$/, ''),
-        apiUrl: env.VITE_API_URL ?? '',
-        adsense: !!env.VITE_ADSENSE_CLIENT,
-        artVersion,
-      }),
-    ],
+    plugins: [react(), site(options)],
     define: { __ART_VERSION__: JSON.stringify(artVersion) },
     server: {
       port: 5173,

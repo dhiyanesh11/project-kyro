@@ -1,0 +1,48 @@
+# The API on Render. In Render: New > Blueprint, pick this repository.
+# Guide: docs/DEPLOY-VERCEL-RENDER.md
+services:
+  - type: web
+    name: ark100k-api
+    runtime: node
+    region: virginia # US East. Can't be changed later.
+    # Don't use the free plan: it deletes the database whenever it sleeps and blocks email.
+    plan: 0.5c-512mb
+    buildCommand: npm ci --include=dev && npm run build -w @ark/api
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass # only after the tests on GitHub pass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - package-lock.json
+        - render.yaml
+    # Passengers live here. Render keeps a daily copy for 7 days.
+    disk:
+      name: ark-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: DATABASE_PATH, value: /var/data/ark.db }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: TRUST_CF, value: "false" }
+      - { key: JWT_ISSUER, value: https://ark100k-api }
+      - { key: SMTP_HOST, value: smtp-relay.brevo.com }
+      - { key: SMTP_PORT, value: "587" }
+      - { key: MAIL_DAILY_LIMIT, value: "300" }
+      - { key: HIBP_CHECK, value: "true" }
+      - { key: EMAIL_DOMAIN_CHECK, value: "true" }
+      # Render asks for these when you create the Blueprint. Never write them in this file.
+      - { key: WEB_ORIGINS, sync: false } # the website, like https://project-kyro.vercel.app
+      - { key: PROXY_SECRET, sync: false } # the same value on Vercel
+      - { key: JWT_PRIVATE_JWK, sync: false }
+      - { key: OTP_PEPPER, sync: false }
+      - { key: EMAIL_ENC_KEY, sync: false }
+      - { key: EMAIL_HMAC_KEY, sync: false }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASS, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: TURNSTILE_SECRET, sync: false }

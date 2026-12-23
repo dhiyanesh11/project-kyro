@@ -11,6 +11,8 @@ export interface SiteOptions {
   apiUrl: string;
   adsense: boolean;
   artVersion: string;
+  /** Vercel reads its rules from vercel.json; Cloudflare Pages reads files in the build. */
+  host: 'cloudflare' | 'vercel';
 }
 
 /** Same for every build until a picture, room or model changes. */
@@ -90,14 +92,16 @@ export function site(options: SiteOptions): Plugin {
       }
       write('robots.txt', `User-agent: *\nAllow: /\n${options.siteUrl ? `\nSitemap: ${options.siteUrl}/sitemap.xml\n` : ''}`);
 
-      // Shared passes: every /p/500 is the same page, which then looks the pod up.
       const below = PAGES.filter((p) => p.below);
-      write('_redirects', below.map((p) => `${p.path}/* ${p.path} 200`).join('\n') + '\n');
+      if (options.host === 'cloudflare') {
+        // Shared passes: every /p/500 is the same page, which then looks the pod up.
+        write('_redirects', below.map((p) => `${p.path}/* ${p.path} 200`).join('\n') + '\n');
 
-      write('_headers', headersFile(options));
-      if (options.adsense) {
-        write('_worker.js', adsWorker(cspFor(options, 'NONCE'), below.map((p) => p.path)));
-        write('_routes.json', JSON.stringify({ version: 1, include: PAGES.flatMap((p) => (p.below ? [p.path, `${p.path}/*`] : [p.path])), exclude: [] }));
+        write('_headers', headersFile(options));
+        if (options.adsense) {
+          write('_worker.js', adsWorker(cspFor(options, 'NONCE'), below.map((p) => p.path)));
+          write('_routes.json', JSON.stringify({ version: 1, include: PAGES.flatMap((p) => (p.below ? [p.path, `${p.path}/*`] : [p.path])), exclude: [] }));
+        }
       }
       for (const f of ['ads.txt.example', ...RETIRED]) rmSync(join(outDir, f), { force: true });
       console.info(`\nSite ready for ${options.siteUrl || 'local use'}: ${PAGES.length} pages, API at ${options.apiUrl || 'the same address'}, ads ${options.adsense ? 'on' : 'off'}.`);

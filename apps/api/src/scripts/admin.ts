@@ -8,6 +8,7 @@
  *   rename <old> <new>   change a username that breaks the rules
  *   remove <username>    delete an account and free its pod
  */
+import { randomBytes } from 'node:crypto';
 import { usernameSchema } from '@ark/shared/schemas';
 import { generateSecrets, loadConfig } from '../config/index.js';
 import { audit, openDatabase } from '../db/index.js';
@@ -16,7 +17,7 @@ import { SmtpMailer, Templates } from '../lib/mailer.js';
 const [command, arg, arg2] = process.argv.slice(2);
 
 if (command === 'secrets') {
-  const s = await generateSecrets();
+  const s = { ...(await generateSecrets()), PROXY_SECRET: randomBytes(32).toString('hex') };
   console.info(Object.entries(s).map(([k, v]) => `${k}=${k === 'JWT_PRIVATE_JWK' ? `'${v}'` : v}`).join('\n'));
 } else if (command === 'test-mail' && arg) {
   const accounts = (await loadConfig()).smtp;

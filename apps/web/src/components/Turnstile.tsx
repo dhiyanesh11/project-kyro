@@ -9,7 +9,8 @@ declare global {
   }
 }
 
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const SITE_KEY = KEY === 'off' ? undefined : KEY;
 export const turnstileEnabled = !!SITE_KEY;
 
 let loader: Promise<void> | null = null;

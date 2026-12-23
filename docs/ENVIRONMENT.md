@@ -27,6 +27,7 @@ Local development needs **none** of these. Secrets are generated into `apps/api/
 | `SMTP2_…`, `MAIL2_FROM`, `MAIL2_DAILY_LIMIT` | `SMTP2_PASS` | optional second mail account, used when the first runs out or fails |
 | `TURNSTILE_SECRET` | yes | yes (or `off`) |
 | `NODE_ENV=production`, `COOKIE_SECURE=true`, `WEB_ORIGINS`, `JWT_ISSUER`, `TRUST_CF` | no | yes |
+| `PROXY_SECRET`: only when Vercel forwards to the API; the same value in both | **yes** | yes |
 
 ### Sending real email (free)
 

@@ -44,6 +44,6 @@ export async function shipRoutes(
   });
 
   app.get('/stream', { config: { rateLimit: { max: 200, timeWindow: '1 minute' } } }, async (req, reply) => {
-    stream.open(req, reply, networkOf(clientIp(req, ctx.config.trustCloudflare)));
+    stream.open(req, reply, networkOf(clientIp(req, ctx.config)));
   });
 }

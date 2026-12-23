@@ -21,5 +21,5 @@ server() {
     -o ConnectTimeout=20 -o ServerAliveInterval=15 ${SSH_PORT:+-p "$SSH_PORT"} "$SSH_USER@$SSH_HOST" "$@"
 }
 
-tar -cf - docker-compose.prod.yml litestream server | server 'mkdir -p ark100k/infra && tar -xf - -C ark100k/infra'
+tar -cf - docker-compose.prod.yml caddy litestream server | server 'mkdir -p ark100k/infra && tar -xf - -C ark100k/infra'
 printf '%s' "$GHCR_TOKEN" | server "GHCR_USER=$(printf %q "$GHCR_USER") bash ark100k/infra/server/release.sh $(printf %q "$IMAGE")"

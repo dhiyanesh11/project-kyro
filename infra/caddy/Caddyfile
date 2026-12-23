@@ -1,0 +1,7 @@
+# HTTPS for the API when there is no domain. Only port 443 is used, so port 80 can stay closed.
+{$API_HOST} {
+	reverse_proxy api:8787 {
+		# Vercel puts the visitor's address here. The API only believes it with the right PROXY_SECRET.
+		header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+	}
+}

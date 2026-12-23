@@ -12,6 +12,8 @@ One small AWS server runs the API and the database. Cloudflare serves the websit
 
 **AWS Free plan:** when the credits or the six months run out, AWS closes the account and the site with it. Click **Upgrade plan** before you share the link; the credits stay.
 
+**No domain yet?** Do [the version without a domain](#without-a-domain) at the end instead of steps 1 and 3 to 7.
+
 Below, the website is `ark.<domain>` and the API is `api.<domain>`.
 
 ## 1. Accounts
@@ -84,3 +86,15 @@ ssh -i $KEY ubuntu@$IP "bash ark100k/infra/server/restore.sh --test"
 The email should be in the inbox, not in spam. The second command proves the backup works; give it a few minutes after the first deploy.
 
 Then sign up on a phone, and do sections 8 to 10 of [DEPLOY.md](DEPLOY.md): Cloudflare's rules, the checklist and the daily commands.
+
+## Without a domain
+The website runs on Vercel's free address and forwards `/api` to this server over HTTPS. Vercel's free plan is non-commercial, so no ads. Codes sent from a Gmail address often land in spam, so treat this as a test version.
+
+1. **Lightsail > Networking:** add a rule for **HTTPS (443)**. Keep SSH (22). Port 80 stays closed.
+2. **Brevo:** make an account, verify your own address as a sender, make an SMTP key and ask for SMTP access.
+3. **Server:** `harden.sh` as in step 4, then `bash ark100k/infra/server/configure.sh`. Answer **n** to the domain question. It prints `API_ORIGIN` and `PROXY_SECRET` for Vercel.
+4. **GitHub:** run `github-secrets.sh` and add its four `SSH_` secrets. Then Actions > Deploy > branch `deployment`, target **api**.
+5. **Check:** `https://<IP with dashes>.sslip.io/healthz` says `"ok":true`.
+6. **Vercel:** import the repository. Add `API_ORIGIN`, `PROXY_SECRET`, `VITE_CONTACT_EMAIL` and `VITE_TURNSTILE_SITE_KEY` (or `off`) for Production, and deploy. If the address isn't the one you gave `configure.sh`, run that again and deploy the API once more.
+
+**When you buy a domain:** do steps 1 and 3 to 7, answering **y** this time. The accounts and secret keys stay. Then remove the rule for port 443.

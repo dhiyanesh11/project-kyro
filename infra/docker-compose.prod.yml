@@ -1,5 +1,7 @@
-# Production stack on one small VM. No inbound ports: Cloudflare Tunnel dials out,
-# so the server can keep every port closed except SSH.
+# Production stack on one small VM. infra/server/configure.sh picks the parts (COMPOSE_PROFILES in .env):
+#   tunnel   with a domain on Cloudflare: the tunnel dials out, so every port stays closed except SSH
+#   direct   without a domain: HTTPS on port 443, and only the website on Vercel is let in (PROXY_SECRET)
+#   backup   continuous copy of the database to Cloudflare R2
 # Day to day, use infra/server/release.sh. By hand:
 #   docker compose -f docker-compose.prod.yml --env-file .env up -d --wait
 
@@ -16,7 +18,7 @@ services:
       HOST: 0.0.0.0
       PORT: 8787
       DATABASE_PATH: /data/ark.db
-      TRUST_CF: "true"
+      TRUST_CF: ${TRUST_CF:-true}
     volumes:
       - ark-data:/data
     read_only: true
@@ -42,11 +44,12 @@ services:
 
   # Public hostname api.<domain> → http://api:8787 is configured in the Cloudflare dashboard.
   tunnel:
+    profiles: [tunnel]
     image: cloudflare/cloudflared:2026.12.2
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       api: { condition: service_healthy }
     read_only: true
@@ -57,6 +60,7 @@ services:
 
   # Continuous SQLite replication to Cloudflare R2 (point-in-time restore).
   backup:
+    profiles: [backup]
     image: litestream/litestream:0.5.21
     restart: unless-stopped
     command: replicate
@@ -66,9 +70,9 @@ services:
       - ark-data:/data
       - ./litestream/litestream.yml:/etc/litestream.yml:ro
     environment:
-      LITESTREAM_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?set R2_ACCESS_KEY_ID}
-      LITESTREAM_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?set R2_SECRET_ACCESS_KEY}
-      R2_ENDPOINT: ${R2_ENDPOINT:?set R2_ENDPOINT}
+      LITESTREAM_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      LITESTREAM_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
       R2_BUCKET: ${R2_BUCKET:-ark100k-backups}
     # The API creates the database and its folder permissions first.
     depends_on:
@@ -80,8 +84,30 @@ services:
     networks: [egress]
     logging: *logging
 
+  # Gets and renews the HTTPS certificate by itself.
+  https:
+    profiles: [direct]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["443:443"]
+    environment:
+      API_HOST: ${API_HOST:-localhost}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - https-data:/data
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/config, /tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    networks: [internal, egress]
+    logging: *logging
+
 volumes:
   ark-data:
+  https-data:
 
 networks:
   internal:

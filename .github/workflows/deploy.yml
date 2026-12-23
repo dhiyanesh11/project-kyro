@@ -83,6 +83,7 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check it from the outside
+        if: vars.VITE_API_URL
         run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.VITE_API_URL }}/healthz"
 
   web:

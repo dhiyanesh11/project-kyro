@@ -20,7 +20,7 @@ STAMP="$(date -u +%Y%m%d-%H%M%S)"
 
 # Prove the backup works before stopping anything.
 dc run --rm --no-deps backup restore "${AT[@]}" -integrity-check quick -o "/data/restored-$STAMP.db" /data/ark.db
-dc stop tunnel backup api
+dc stop
 # The old database is kept beside the new one, never deleted.
 dc run --rm --no-deps --entrypoint node api -e "
   const fs = require('node:fs');

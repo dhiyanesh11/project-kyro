@@ -50,6 +50,7 @@ packages/shared   zod schemas, story canon, pod mapping, API types (used by both
 infra/            production compose (API + Cloudflare Tunnel + Litestream), hardening, release, restore
 .github/          CI (check + docker build) and manual deploy workflow
 docs/DEPLOY.md    domain → Cloudflare → server → live, step by step
+docs/DEPLOY-AWS.md  website on Cloudflare, API on AWS Lightsail
 docs/DEPLOY-VERCEL-RENDER.md  website on Vercel, API on Render
 ```
 

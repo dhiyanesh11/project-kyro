@@ -1,5 +1,7 @@
 # Go live: domain to launch, ₹0 hosting
 
+This is the version with Oracle's free server. For AWS, follow [DEPLOY-AWS.md](DEPLOY-AWS.md).
+
 You pay for the domain only. Free plans change, so check each one when you sign up (last checked 22 December 2026).
 
 | Piece | Service | Free limit that matters |
@@ -30,7 +32,6 @@ Addresses used below: `ark.<domain>` for the site, `api.<domain>` for the API.
    ```bash
    ssh <user>@<server> mkdir -p ark100k
    scp -r infra <user>@<server>:ark100k/
-   scp apps/api/.env.example <user>@<server>:ark100k/infra/api.env
    ssh <user>@<server> sudo bash ark100k/infra/server/harden.sh any
    ```
 4. Oracle can take back a server that is idle for 7 days. The backups below are your safety net. Upgrading the account to Pay As You Go is commonly reported to prevent it and costs nothing inside the free limits, but then set a budget alert.
@@ -49,23 +50,19 @@ For `hello@<domain>`, Cloudflare **Email Routing** forwards to your Gmail for fr
 3. **R2** → bucket `ark100k-backups` → API token with read and write on that bucket only.
 
 ## 5. Settings on the server
-Make the secrets on your PC: `npm run admin -w @ark/api -- secrets`. Save a copy in a password manager. Without the two `EMAIL_…` keys, stored emails can never be read again.
-
 ```bash
-cd ~/ark100k/infra
-cp .env.example .env            # tunnel token and R2 keys
-nano .env
-nano api.env                    # addresses, Brevo, Turnstile, and the secrets you just made
-chmod 600 .env api.env
-docker login ghcr.io            # GitHub user + token with read:packages
+bash ~/ark100k/infra/server/configure.sh                       # asks for the values above, makes the site's own secrets
+bash ~/ark100k/infra/server/github-secrets.sh <server IP>      # prints four secrets for step 6
 ```
+Save the two `EMAIL_…` lines it prints in a password manager. Without them, stored emails can never be read again.
+
 The API refuses to start, and says why, if an address still says localhost or example, or if the human check is missing.
 
 ## 6. Settings on GitHub
-**Settings → Environments → production**. Add yourself as a required reviewer.
+**Settings → Secrets and variables → Actions**. The repository's owner does this.
 
-- Secrets: `CLOUDFLARE_API_TOKEN` (Pages: Edit), `CLOUDFLARE_ACCOUNT_ID`, `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_FINGERPRINT`
-- Variables: `VITE_SITE_URL`, `VITE_API_URL`, `VITE_CONTACT_EMAIL`, `VITE_TURNSTILE_SITE_KEY`, `CF_PAGES_PROJECT`, and `VITE_OPERATOR_NAME` if you want your name on the privacy page
+- Secrets: `CLOUDFLARE_API_TOKEN` (Pages: Edit), `CLOUDFLARE_ACCOUNT_ID`, and `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS` from step 5
+- Variables: `VITE_SITE_URL`, `VITE_API_URL`, `VITE_CONTACT_EMAIL`, `VITE_TURNSTILE_SITE_KEY`, `CF_PAGES_PROJECT`, and `VITE_OPERATOR_NAME` if you want your name on the privacy page. For the Arm server also `IMAGE_PLATFORMS` = `linux/arm64`
 
 In Cloudflare, create a Pages project (Direct Upload) with that project name and add the custom domain `ark.<domain>`.
 

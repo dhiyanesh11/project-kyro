@@ -8,8 +8,8 @@ Local development needs **none** of these. Secrets are generated into `apps/api/
 |---|---|---|
 | `apps/api/.env` | API secrets, only if you test production settings locally | `apps/api/.env.example` |
 | `apps/web/.env` | Public web settings for local builds | `apps/web/.env.example` |
-| `infra/.env` (server, `chmod 600`) | Tunnel token, backup keys, image name | `infra/.env.example` |
-| `infra/api.env` (server, `chmod 600`) | API production secrets | `apps/api/.env.example` |
+| `infra/.env` (server, `chmod 600`) | Tunnel token, backup keys, image name | written by `infra/server/configure.sh` |
+| `infra/api.env` (server, `chmod 600`) | API production secrets | written by `infra/server/configure.sh` |
 | `apps/api/.data/` | Local database and dev secrets | none |
 
 `.gitignore` covers all of them. Run `npm run secrets:check` before pushing (CI runs it too).

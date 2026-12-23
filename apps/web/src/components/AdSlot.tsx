@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { CONTACT_EMAIL, INSTAGRAM } from '../lib/site';
 import s from './AdSlot.module.css';
 
 declare global {
@@ -27,7 +26,7 @@ function loadAdSense(client: string): void {
 /**
  * A reserved, labelled ad box. Fixed min-height prevents layout shift (CLS);
  * it lazy-loads when near the viewport and never sits next to interactive 3D.
- * Without VITE_ADSENSE_CLIENT it renders a quiet placeholder for sponsors.
+ * Nothing at all until VITE_ADSENSE_CLIENT and the slot are set, which happens after Google approves the site.
  */
 export function AdSlot({ slot, place }: { slot: string | undefined; place: 'top' | 'bottom' }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -49,31 +48,12 @@ export function AdSlot({ slot, place }: { slot: string | undefined; place: 'top'
     return () => io.disconnect();
   }, [slot]);
 
+  if (!CLIENT || !slot) return null;
   return (
     <aside className={s.wrap} aria-label={`Advertisement, ${place} of page`}>
       <span className={s.label}>Advertisement</span>
-      <div ref={ref} className={`${s.box} ${CLIENT && slot ? '' : s.empty}`}>
-        {CLIENT && slot ? (
-          <ins
-            className="adsbygoogle"
-            style={{ display: 'block' }}
-            data-ad-client={CLIENT}
-            data-ad-slot={slot}
-            data-ad-format="auto"
-            data-full-width-responsive="true"
-          />
-        ) : (
-          <div className={s.placeholder}>
-            <strong>Your ad could go here</strong>
-            {CONTACT_EMAIL ? (
-              <a href={`mailto:${CONTACT_EMAIL}?subject=Advertising on ARK-100K`}>{CONTACT_EMAIL}</a>
-            ) : (
-              <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-                Message @storiesbykyro on Instagram
-              </a>
-            )}
-          </div>
-        )}
+      <div ref={ref} className={s.box}>
+        <ins className="adsbygoogle" style={{ display: 'block' }} data-ad-client={CLIENT} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true" />
       </div>
     </aside>
   );

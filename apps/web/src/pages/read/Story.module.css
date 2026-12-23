@@ -1,0 +1,4 @@
+.episodes { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 28px; }
+.episodes li { padding: 26px clamp(18px, 4vw, 34px); background: var(--stripe) top / 100% 6px no-repeat var(--deck); }
+.episodes span { color: var(--gold); font-weight: 700; }
+.episodes h2 { margin: 6px 0 8px; }

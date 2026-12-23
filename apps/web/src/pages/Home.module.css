@@ -38,6 +38,16 @@
 .recent { margin: 26px 0 0; font-size: 0.94rem; }
 .recent b { color: var(--hull); }
 
+.story { display: grid; gap: 32px clamp(32px, 6vw, 80px); padding-bottom: 0; }
+.story ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; align-content: start; }
+.story ol a { display: grid; grid-template-columns: 112px 1fr; min-height: 150px; background: var(--deck); color: var(--text-dim); font-size: 0.92rem; line-height: 1.5; text-decoration: none; }
+.story ol img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.story ol span { align-self: center; padding: 16px 20px; }
+.story small { display: block; color: var(--gold); font-weight: 700; font-size: 0.86rem; }
+.story strong { display: block; margin: 4px 0 7px; font: 800 1.7rem/1 var(--font-title); color: var(--hull); }
+.story ol a:hover strong { color: var(--gold); }
+@media (min-width: 860px) { .story { grid-template-columns: 1.1fr 1fr; align-items: center; } }
+
 .sealed { display: grid; gap: 0; margin-bottom: clamp(44px, 8vw, 84px); background: #120a10; }
 .sealed img { width: 100%; height: 100%; min-height: 280px; max-height: 520px; object-fit: cover; }
 .sealed > div { align-self: center; padding: clamp(24px, 5vw, 56px); }

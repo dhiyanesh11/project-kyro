@@ -4,8 +4,8 @@ import { fmt } from '../lib/format';
 import { posterSmallUrl, posterUrl, tintOf } from '../pass/theme';
 import s from './ShipInfo.module.css';
 
-/** Eight jobs as posters. Each opens booking with that job already picked, for people without a pod. */
-export function JobGrid({ status, bookable }: { status: ShipStatus | null; bookable: boolean }) {
+/** Eight jobs as posters. `to` says what a tap opens: booking with that job, or the page about it. */
+export function JobGrid({ status, to }: { status: ShipStatus | null; to: (job: string) => string }) {
   return (
     <ul className={s.jobs}>
       {DEPARTMENTS.map((d) => {
@@ -22,7 +22,7 @@ export function JobGrid({ status, bookable }: { status: ShipStatus | null; booka
         );
         return (
           <li key={d.slug} style={{ '--tint': tintOf(d.slug) } as React.CSSProperties}>
-            {bookable ? <Link to={`/book?job=${d.slug}`}>{poster}</Link> : <div>{poster}</div>}
+            <Link to={to(d.slug)}>{poster}</Link>
           </li>
         );
       })}

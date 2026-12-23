@@ -46,6 +46,8 @@ export default defineConfig(({ command, mode }) => {
     build: {
       target: 'es2022',
       sourcemap: false,
+      // One stylesheet: pages arrive as finished HTML and must not wait for a script to get their looks.
+      cssCodeSplit: false,
       chunkSizeWarningLimit: 1400,
       rollupOptions: {
         output: {

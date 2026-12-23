@@ -1,0 +1,3 @@
+.picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.words { position: absolute; left: 0; right: 0; bottom: 0; max-height: 100%; overflow: auto; padding: 90px max(16px, 5vw) max(28px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(11 19 34 / 0.92) 90px); touch-action: pan-y; }
+.words p { max-width: 52ch; color: var(--hull); }

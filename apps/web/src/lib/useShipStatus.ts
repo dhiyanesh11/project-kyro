@@ -55,7 +55,7 @@ function start(): void {
 }
 
 // A tab nobody is looking at doesn't hold a connection open.
-document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
 /** Live ship counters: one connection per tab, shared by every component. */
 export function useShipStatus(): ShipStatus | null {

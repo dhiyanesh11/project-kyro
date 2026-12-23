@@ -5,7 +5,7 @@ import { ButtonLink } from '../components/ui';
 import { CONTACT_EMAIL, INSTAGRAM, OPERATOR } from '../lib/site';
 import s from './Page.module.css';
 
-const UPDATED = '22 December 2026';
+const UPDATED = '24 December 2026';
 const ADS_ON = !!import.meta.env.VITE_ADSENSE_CLIENT;
 
 function Contact() {
@@ -33,7 +33,7 @@ function LegalPage({ title, intro, children }: { title: string; intro: ReactNode
 
 export function Privacy() {
   return (
-    <LegalPage title="Privacy" intro="We keep as little as we can to give you a pod and keep it yours. No selling, no tracking across other sites.">
+    <LegalPage title="Privacy" intro="We keep as little as we can to give you a pod and keep it yours. We don’t sell your data.">
       <h2>Who runs this</h2>
       <p>
         ARK-100K is run by {OPERATOR}. For anything about your data, including a complaint, write to <Contact />. We answer within 30 days.
@@ -87,17 +87,35 @@ export function Privacy() {
 
       <h2>Cookies</h2>
       <p>
-        Only the ones that make logging in work: one that remembers this device, two that keep you logged in, and one that stops other sites acting in your name.
-        Your browser also remembers small choices, like picture quality.
+        Our own cookies only make logging in work: one that remembers this device, two that keep you logged in, and one that stops other sites acting in your name.
+        Your browser also remembers small choices, like picture quality. Ads bring cookies of their own, described next.
       </p>
+
+      <h2>Ads</h2>
+      <p>
+        The site is free, and ads are how we plan to pay for it. {ADS_ON ? 'They come from Google AdSense.' : 'There are none yet. When they start, they will come from Google AdSense, and this is how they work:'}
+      </p>
+      <ul>
+        <li>Third-party vendors, including Google, use cookies to show ads based on your earlier visits to this website or to other websites.</li>
+        <li>Google’s advertising cookies let Google and its partners show you ads based on your visits to this site and other sites on the internet.</li>
+        <li>
+          You can switch off personalised ads from Google in <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Ads Settings</a>. For many other vendors you can do it at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info/choices</a>.
+        </li>
+        <li>Many of our visitors are young, so we ask Google for non-personalised ads for everyone. Those are picked by things like the page you’re on and your rough location, not by your interests. They still use cookies, to limit how often you see the same ad and to stop fraud.</li>
+        <li>In the European Economic Area, the UK and Switzerland, you will be asked for your consent before ad cookies are used.</li>
+        <li>
+          Google explains what it does with this information on <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">its own page for sites like ours</a>.
+        </li>
+      </ul>
+      <p>We never give advertisers your name, email, pod or anything else from your account.</p>
 
       <h2>Who helps us run it</h2>
       <ul>
         <li>Cloudflare delivers the site, checks that visitors are human, and stores the backups.</li>
-        <li>Oracle Cloud hosts the server.</li>
+        <li>Amazon Web Services (AWS) hosts our server, in the United States.</li>
         <li>Brevo sends the emails with your codes.</li>
         <li>Have I Been Pwned tells us if a new password has leaked before. It only ever sees the first five characters of a scrambled version.</li>
-        {ADS_ON && <li>Google AdSense shows the ads. We ask Google for ads that are not based on your interests. Google may still use cookies to limit how often you see an ad and to stop fraud.</li>}
+        {ADS_ON && <li>Google AdSense shows the ads.</li>}
       </ul>
       <p>Some of these companies work outside India.</p>
 

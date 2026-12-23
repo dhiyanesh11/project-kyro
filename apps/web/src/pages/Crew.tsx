@@ -15,9 +15,9 @@ export default function Crew() {
     <div className="container">
       <header className={s.pageHead}>
         <h1>The crew</h1>
-        <p>{onBoard >= COUNT_FROM ? `${fmt(onBoard)} people have a pod and a job on this ship.` : 'Boarding is open, and every job still needs people.'} You only see the names of passengers who chose to show theirs.</p>
+        <p>{onBoard >= COUNT_FROM ? `${fmt(onBoard)} people have a pod and a job on this ship.` : 'Boarding is open, and every job still needs people.'} Tap a job to read what it’s like. You only see the names of passengers who chose to show theirs.</p>
       </header>
-      <JobGrid status={status} bookable={!user?.pod} />
+      <JobGrid status={status} to={(job) => `/crew/${job}`} />
       <section className={s.latest}>
         <div>
           <h2>Latest to board</h2>

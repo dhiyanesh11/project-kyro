@@ -41,4 +41,4 @@
 .footer nav { display: grid; }
 .footer nav a { display: flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; }
 .footer nav a:hover { color: #fff; text-decoration: underline; }
-@media (min-width: 640px) { .footerGrid { grid-template-columns: 1fr auto auto; } .footer nav a { min-height: 34px; } }
+@media (min-width: 640px) { .footerGrid { grid-template-columns: 1fr auto auto auto; } .footer nav a { min-height: 34px; } }

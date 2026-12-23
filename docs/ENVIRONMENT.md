@@ -50,7 +50,7 @@ Needed for a deploy: `VITE_SITE_URL`, `VITE_API_URL`, `VITE_CONTACT_EMAIL`, `VIT
 
 Optional: `VITE_OPERATOR_NAME`, `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_HOME_TOP`, `VITE_ADSENSE_SLOT_HOME_BOTTOM`
 
-Leave the AdSense values empty until approved: the home page shows the "Ad space" boxes instead.
+Leave the AdSense values empty until approved: the home page then has no ad boxes at all. They come back by themselves once the values are set.
 
 ## Backups and tunnel (server only: `infra/.env`)
 

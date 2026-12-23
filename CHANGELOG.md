@@ -1,5 +1,14 @@
 # Changes
 
+## 24 December 2026, pages to read
+
+- **22 written pages:** the nine rooms, the eight jobs (`/crew/<job>`), both episodes (`/story`), Pod 069, Kepler-452b and how the ship was built. Rooms show their text below the 3D view.
+- **About and Contact pages**, linked in the footer.
+- **Finished HTML:** the build writes the words of every public page into its file, so they are there before any script runs. Personal pages stay empty.
+- **Privacy page:** Google's ad cookies and how to opt out, and the right hosting company.
+- **Ad boxes** are gone until the AdSense values are set.
+- The 3D view pauses while you read below it.
+
 ## 24 December 2026
 
 **One passenger, one pod, for good**

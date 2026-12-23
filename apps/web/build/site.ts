@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import type { Plugin } from 'vite';
+import { pathToFileURL } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { build, type Plugin, type ResolvedConfig } from 'vite';
 import { NOT_FOUND, PAGES, type PageInfo } from '../src/lib/pages';
 import { adsWorker, cspFor, headersFile } from './headers';
 
@@ -58,6 +60,27 @@ function head(p: PageInfo, o: SiteOptions): string {
   return lines.filter(Boolean).join('\n    ');
 }
 
+const ROOT = '<div id="root"></div>';
+
+/**
+ * Builds the site a second time for Node and asks it for every public page as HTML. Search engines, link
+ * previews and slow phones then get the words at once, not an empty page that fills in later.
+ */
+async function renderer(c: ResolvedConfig, artVersion: string): Promise<(path: string) => Promise<string>> {
+  const outDir = join(c.root, 'node_modules/.prerender');
+  await build({
+    root: c.root,
+    mode: c.mode,
+    configFile: false,
+    logLevel: 'warn',
+    plugins: [react()],
+    define: { __ART_VERSION__: JSON.stringify(artVersion) },
+    build: { ssr: 'src/prerender.tsx', outDir, emptyOutDir: true, copyPublicDir: false, target: 'node20', rollupOptions: { output: { entryFileNames: 'prerender.mjs' } } },
+  });
+  const { render } = (await import(pathToFileURL(join(outDir, 'prerender.mjs')).href)) as { render: (path: string) => Promise<string> };
+  return render;
+}
+
 const SLOT = /<!--page-->[\s\S]*?<!--\/page-->/;
 const fill = (html: string, p: PageInfo, o: SiteOptions) => html.replace(SLOT, () => head(p, o));
 
@@ -67,14 +90,16 @@ const RETIRED = ['img/name_columns.webp', 'img/crew_18.webp', 'img/department_bo
 /** One HTML file per page, plus everything Cloudflare Pages and search engines read. */
 export function site(options: SiteOptions): Plugin {
   let outDir = 'dist';
+  let config: ResolvedConfig;
   return {
     name: 'ark-site',
     configResolved(c) {
+      config = c;
       outDir = resolve(c.root, c.build.outDir);
     },
     // Dev server: enough for the tab title. Builds keep the slot until every page is written below.
     transformIndexHtml: { order: 'pre', handler: (html, ctx) => (ctx.server ? fill(html, PAGES[0]!, options) : html) },
-    closeBundle() {
+    async closeBundle() {
       const write = (name: string, text: string) => {
         const file = join(outDir, name);
         mkdirSync(dirname(file), { recursive: true });
@@ -82,7 +107,13 @@ export function site(options: SiteOptions): Plugin {
       };
       const shell = readFileSync(join(outDir, 'index.html'), 'utf8');
       if (!SLOT.test(shell)) throw new Error('index.html lost its <!--page--> slot');
-      for (const p of PAGES) write(p.path === '/' ? 'index.html' : `${p.path.slice(1)}.html`, fill(shell, p, options));
+      if (!shell.includes(ROOT)) throw new Error('index.html lost its empty root');
+      const render = await renderer(config, options.artVersion);
+      for (const p of PAGES) {
+        // Personal pages stay empty: what they show depends on who is looking.
+        const body = p.private ? '' : await render(p.path);
+        write(p.path === '/' ? 'index.html' : `${p.path.slice(1)}.html`, fill(shell, p, options).replace(ROOT, () => `<div id="root">${body}</div>`));
+      }
       // Unknown addresses get this with a real 404 status, and the app shows its own message.
       write('404.html', fill(shell, NOT_FOUND, options));
 

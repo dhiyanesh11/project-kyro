@@ -6,7 +6,7 @@
 .about { position: relative; min-width: 0; }
 .about > button { display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius); background: rgb(11 19 34 / 0.86); color: var(--hull); cursor: pointer; }
 .about > button:hover { background: var(--deck-2); }
-.about h1 { margin: 0; font-size: 1.5rem; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about strong { font: 800 1.5rem/1 var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .about svg { flex: none; width: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; transition: transform 0.2s; }
 .about > button[aria-expanded='true'] svg { transform: rotate(180deg); }
 .sheet { position: absolute; left: 0; top: 48px; width: min(330px, calc(100vw - 24px)); max-height: min(58dvh, 460px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; border-radius: var(--radius); background: var(--deck); font-size: 0.9rem; touch-action: pan-y; }
@@ -16,7 +16,7 @@
 .sheet details { color: var(--text-dim); }
 .sheet details[open] { padding-bottom: 10px; }
 .sheet summary { padding: 9px 0; color: var(--hull); cursor: pointer; }
-@media (max-width: 460px) { .sheet { position: fixed; left: 8px; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 50px); width: auto; } .about h1 { font-size: 1.3rem; } }
+@media (max-width: 460px) { .sheet { position: fixed; left: 8px; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 50px); width: auto; } .about strong { font-size: 1.3rem; } }
 
 .card { display: flex; align-items: flex-start; gap: 8px; width: min(430px, calc(100% - 16px)); padding: 13px 6px 13px 16px; border-radius: var(--radius); background: var(--hull); color: #17233a; pointer-events: none !important; }
 .card div { flex: 1; }
@@ -26,3 +26,16 @@
 .card svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; }
 
 .failed { position: absolute; top: 40%; left: 16px; right: 16px; margin: 0 auto; text-align: center; color: var(--hull); z-index: 30; }
+
+/* The room fills the screen except for a strip at the bottom, so you can see there is something to read below. */
+.page { --peek: 68px; }
+.view { position: relative; height: calc(100svh - var(--peek)); min-height: 340px; }
+.view > .frame { position: absolute; }
+.view > img { width: 100%; height: 100%; object-fit: cover; }
+.read { display: flex; align-items: center; justify-content: center; gap: 10px; height: var(--peek); background: var(--stripe) top / 100% 6px no-repeat var(--deck); color: var(--hull); font: 700 0.95rem/1 var(--font-body); text-decoration: none; }
+.read:hover { color: var(--gold); }
+.read svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.things { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 40px; }
+.things li { padding: 14px 0; border-top: 1px solid var(--line); }
+.things strong { display: block; color: var(--hull); }
+@media (min-width: 720px) { .things { grid-template-columns: 1fr 1fr; } }

@@ -102,10 +102,18 @@ Security in depth:
 - **SQLite, not Vercel.** The database is a file on a real server, backed up continuously to Cloudflare R2 by Litestream. This avoids Vercel's read-only filesystem and its non-commercial Hobby rule.
 - **Minors:** under-18 crew can never show their username publicly (enforced server-side). Under-13 sign-up is blocked.
 - **Department slots from the videos (e.g. 24/40) are not shown or enforced.** Enforcing them would lock most crew out of popular departments.
-- **Ads:** two labelled slots on the home page, away from the 3D view, lazy-loaded with a fixed height (no layout shift). They request non-personalised ads only. Without an AdSense id they show a "sponsor this spot" card.
+- **Ads:** two labelled slots on the home page, away from the 3D view, lazy-loaded with a fixed height (no layout shift). They request non-personalised ads only. Without an AdSense id they don't appear.
 - **3D quality:** LITE (half-size textures, fewer fog puffs) is picked automatically on phones and slow devices, and when the frame rate drops. The HD/LITE button overrides it and is remembered.
 - **3D download:** about 1.4 MB on HD and 0.7 MB on LITE for the launch pad, plus 0.3–2 MB per compartment when entered. Lighting is baked, so there are no real-time shadows or post-processing.
 - **On-board number:** this is the real count of booked pods (= verified passengers). It is no longer the Instagram follower count. The admin can still set the story `DAY` (`POST /api/v1/admin/ship`).
+
+## Written pages
+
+The text lives in `apps/web/src/content/`, apart from the code. `[words](/address)` makes a link.
+
+- **New episode:** add it to `episodes.ts` and its text to `story.ts`. The page, menu entry, sitemap and home page follow.
+- **Rooms and jobs:** `rooms.ts` and `jobs.ts`. **Pod 069, Kepler-452b, how it was built:** `pages.ts`.
+- `npm run build` writes each public page as finished HTML (`apps/web/src/prerender.tsx`, `apps/web/build/site.ts`). `npm run dev` skips that step.
 
 ## Not included yet (doc phases 2–3)
 

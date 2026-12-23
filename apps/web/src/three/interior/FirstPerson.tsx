@@ -18,6 +18,8 @@ export interface Tap {
 
 interface Props {
   room: Compartment;
+  /** False while the room is scrolled away: the keys then belong to the page. */
+  awake: boolean;
   /** The on-screen pad: hidden until a thumb lands, then it appears under it. */
   pad: RefObject<HTMLDivElement | null>;
   onTap: (tap: Tap | null) => void;
@@ -32,7 +34,7 @@ interface Props {
  *  - W A S D: walk. Arrows: turn. Trackpad or wheel scroll: walk; sideways scroll: step sideways.
  *  - Tap the floor to go there, a door to go through, anything else to read about it.
  */
-export function FirstPerson({ room, pad, onTap, onDoor, onUse }: Props) {
+export function FirstPerson({ room, awake, pad, onTap, onDoor, onUse }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const scene = useThree((s) => s.scene);
   const dom = useThree((s) => s.gl.domElement);
@@ -40,6 +42,11 @@ export function FirstPerson({ room, pad, onTap, onDoor, onUse }: Props) {
   const v = useRef({ yaw: 0, pitch: 0, x: 0, z: 0, vx: 0, vz: 0, goal: null as null | [number, number], keys: new Set<string>(), stick: [0, 0] as [number, number], scroll: [0, 0] as [number, number] }).current;
   const cb = useRef({ onTap, onDoor, onUse });
   cb.current = { onTap, onDoor, onUse };
+  const on = useRef(awake);
+  on.current = awake;
+  useEffect(() => {
+    if (!awake) v.keys.clear();
+  }, [awake, v]);
 
   useEffect(() => {
     Object.assign(v, { x: room.spawn.at[0], z: room.spawn.at[1], yaw: room.spawn.yaw, pitch: -0.03, vx: 0, vz: 0, goal: null });
@@ -138,7 +145,7 @@ export function FirstPerson({ room, pad, onTap, onDoor, onUse }: Props) {
     };
     const key = (e: KeyboardEvent) => {
       if (!/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return;
-      if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!on.current || e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       if (e.type === 'keydown') {
         v.keys.add(e.code);

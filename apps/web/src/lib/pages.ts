@@ -1,4 +1,7 @@
+// By path, not by package name: vite.config.ts reads this list too, before packages are set up.
+import { DEPARTMENTS } from '../../../../packages/shared/src/canon';
 import { COMPARTMENTS } from '../compartments';
+import { EPISODES } from '../content/episodes';
 
 export interface PageInfo {
   path: string;
@@ -22,6 +25,14 @@ export const PAGES: readonly PageInfo[] = [
   { path: '/book', title: `Book your pod | ${NAME}`, description: 'Choose a sleep pod on the hull. We hold it for ten minutes while you make your account.' },
   { path: '/specs', title: `The ship | ${NAME}`, description: 'What the ARK-100K is made of, from the glass nose to five engines.' },
   { path: '/crew', title: `The crew | ${NAME}`, description: 'Eight jobs on board, and the passengers who booked most recently.' },
+  { path: '/story', title: `The story so far | ${NAME}`, description: 'Every episode of the ARK-100K story, written out: the empty ship, its first passengers and the door that was welded shut.' },
+  ...EPISODES.map((e) => ({ path: `/story/${e.slug}`, title: `Part ${e.day}: ${e.title} | ${NAME}`, description: e.summary })),
+  ...DEPARTMENTS.map((d) => ({ path: `/crew/${d.slug}`, title: `${d.name}, a job on board | ${NAME}`, description: `${d.blurb} What the job is like, who it suits and where you would work.` })),
+  { path: '/pod-069', title: `Pod 069: what we know | ${NAME}`, description: 'One bed on the ship was welded shut from the outside, and something in it has a heartbeat. Everything known so far.' },
+  { path: '/kepler-452b', title: `Kepler-452b, the real planet | ${NAME}`, description: 'How it was found, what it might be like, how far away it is, and why some astronomers aren’t sure it exists.' },
+  { path: '/making', title: `How the ship was built | ${NAME}`, description: 'A 3D spaceship made of Python scripts, with light calculated in advance so it runs on a phone.' },
+  { path: '/about', title: `About | ${NAME}`, description: 'What this site is, who makes it and how it treats its passengers.' },
+  { path: '/contact', title: `Contact | ${NAME}`, description: 'How to reach the people behind ARK-100K about your account, your data or anything that is broken.' },
   { path: '/privacy', title: `Privacy | ${NAME}`, description: 'What ARK-100K stores about you, why, for how long, and how to delete it.' },
   { path: '/terms', title: `Terms | ${NAME}`, description: 'The rules of the ship.' },
   { path: '/join', title: `Sign up | ${NAME}`, description: 'Make an account and get your sleep pod.', private: true },

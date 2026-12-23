@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
-import { CONTACT_EMAIL, INSTAGRAM, YOUTUBE } from '../../lib/site';
+import { INSTAGRAM, YOUTUBE } from '../../lib/site';
 import { faceUrl } from '../../pass/theme';
 import { HudPill } from '../HudPill';
 import s from './Layout.module.css';
@@ -37,6 +37,7 @@ export function Layout() {
           <nav id="site-nav" className={`${s.nav} ${open ? s.navOpen : ''}`} aria-label="Main">
             <NavLink to="/ship">Visit</NavLink>
             {!user?.pod && <NavLink to="/book">Book</NavLink>}
+            <NavLink to="/story">Story</NavLink>
             <NavLink to="/specs">The ship</NavLink>
             <NavLink to="/crew">Crew</NavLink>
           </nav>
@@ -62,32 +63,45 @@ export function Layout() {
       <main id="main" className={s.main}>
         <Outlet />
       </main>
-      <footer className={s.footer}>
-        <div className={`container ${s.footerGrid}`}>
-          <div>
-            <p className={s.footerLead}>A story from @storiesbykyro</p>
-            <p>The ship is fictional. The names on it are real people.</p>
-          </div>
-          <nav aria-label="Watch the story">
-            <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">
-              Watch on YouTube
-            </a>
-            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-              Follow on Instagram
-            </a>
-          </nav>
-          <nav aria-label="About this site">
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/terms">Terms</Link>
-            {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>}
-          </nav>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }
 
-/** Full-bleed layout for the 3D experience (no footer, no scroll). */
+export function Footer() {
+  return (
+    <footer className={s.footer}>
+      <div className={`container ${s.footerGrid}`}>
+        <div>
+          <p className={s.footerLead}>A story from @storiesbykyro</p>
+          <p>The ship is fictional. The names on it are real people.</p>
+        </div>
+        <nav aria-label="Read more">
+          <Link to="/story">The story so far</Link>
+          <Link to="/pod-069">Pod 069</Link>
+          <Link to="/kepler-452b">Kepler-452b</Link>
+          <Link to="/making">How it was built</Link>
+        </nav>
+        <nav aria-label="Watch the story">
+          <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">
+            Watch on YouTube
+          </a>
+          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+            Follow on Instagram
+          </a>
+        </nav>
+        <nav aria-label="About this site">
+          <Link to="/about">About</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+/** Full-bleed layout for the 3D pages. */
 export function BareLayout() {
   return <Outlet />;
 }

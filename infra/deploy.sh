@@ -11,10 +11,15 @@ done
 
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
-# Pasting on Windows can add invisible characters that break a key.
-printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$dir/key"
+# Copying from a terminal window often loses or adds line breaks and spaces, which breaks a key: put them back.
+body="$(printf '%s' "$SSH_KEY" | tr -d '[:space:]' | sed 's/-----[A-Z]*-----//g')"
+{ echo '-----BEGIN OPENSSH PRIVATE KEY-----'; printf '%s' "$body" | fold -w 70; echo; echo '-----END OPENSSH PRIVATE KEY-----'; } > "$dir/key"
 printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > "$dir/known_hosts"
 chmod 600 "$dir/key"
+ssh-keygen -y -P '' -f "$dir/key" > /dev/null 2>&1 || {
+  echo "SSH_KEY is incomplete. Run github-secrets.sh on the server again and paste the whole new key into the GitHub secret." >&2
+  exit 1
+}
 # Only talks to the server whose fingerprint is saved on GitHub.
 server() {
   ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \

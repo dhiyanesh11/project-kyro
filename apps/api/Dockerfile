@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Build context: repository root.  docker build -f apps/api/Dockerfile .
 
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -13,7 +13,7 @@ COPY packages/shared packages/shared
 COPY apps/api apps/api
 RUN npm run build -w @ark/api
 
-FROM node:22-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -23,7 +23,7 @@ RUN npm ci --workspace @ark/api --include-workspace-root=false --omit=dev && npm
   # npm may nest a package under the workspace instead of the root: keep both places
   && mkdir -p apps/api/node_modules
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787 DATABASE_PATH=/data/ark.db
 WORKDIR /app
 COPY --from=deps --chown=node:node /repo/node_modules ./node_modules

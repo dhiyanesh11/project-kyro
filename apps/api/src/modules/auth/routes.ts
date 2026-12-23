@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { forgotSchema, loginSchema, otpResendSchema, otpVerifySchema, resetSchema, signupSchema } from '@ark/shared/schemas';
 import type { AppContext } from '../../context.js';
 import { randomToken } from '../../lib/crypto.js';
-import { parse } from '../../lib/errors.js';
+import { AppError, parse } from '../../lib/errors.js';
 import { assertHuman } from '../../lib/turnstile.js';
 import { makeAuthGuards, authOf } from '../../plugins/auth.js';
 import type { Cookies } from '../../plugins/cookies.js';
@@ -20,7 +20,7 @@ export async function authRoutes(
 ) {
   const service = new AuthService(ctx, pods);
   const crowd = ctx.config.turnstileSecret ? SHARED_ADDRESS_FACTOR : 1;
-  const { requireAuth } = makeAuthGuards(ctx, cookies);
+  const { requireAuth, optionalUser } = makeAuthGuards(ctx, cookies);
 
   const meta = (req: FastifyRequest, reply: FastifyReply): RequestMeta => deviceContext(req, reply, cookies, ctx.config);
 
@@ -45,6 +45,7 @@ export async function authRoutes(
   app.post('/signup', { config: strict(5 * crowd, 10) }, async (req, reply) => {
     const input = parse(signupSchema, req.body);
     const m = meta(req, reply);
+    if (await optionalUser(req)) throw new AppError(409, 'already_aboard', 'You’re logged in already. Log out first if someone else wants to board from here.');
     await assertHuman(ctx.config.turnstileSecret, input.turnstileToken, m.ip);
     return sendResult(reply, await service.signup(input, m));
   });

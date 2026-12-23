@@ -125,7 +125,7 @@ export function Terms() {
     <LegalPage title="Terms" intro="ARK-100K is a story. The ship is fictional, and a pod is a free, symbolic spot in that story. It is not a ticket, an investment or anything you can sell.">
       <h2>Your account</h2>
       <ul>
-        <li>One account and one pod for each person. You need to be {MIN_ACCOUNT_AGE} or older.</li>
+        <li>One account and one pod for each person. Once you book a pod, you can’t change it. You need to be {MIN_ACCOUNT_AGE} or older.</li>
         <li>Keep your password to yourself, and tell us if someone else gets in.</li>
         <li>You can leave at any time from your pod page. Your pod then goes to someone else.</li>
       </ul>

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LORE_PODS, type MeUser, type VisualPodDetail } from '@ark/shared';
+import { LORE_PODS, type VisualPodDetail } from '@ark/shared';
 import { api } from '../../lib/api';
 import { neighbour, podGrid } from '../../three/hull';
 import s from './Book.module.css';
 
-type SeatState = 'free' | 'taken' | 'held' | 'closed' | 'mine';
-const LABEL: Record<SeatState, string> = { free: 'Free', taken: 'Booked', held: 'Being booked', closed: 'Not available', mine: 'Your pod' };
+type SeatState = 'free' | 'taken' | 'held' | 'closed';
+const LABEL: Record<SeatState, string> = { free: 'Free', taken: 'Booked', held: 'Being booked', closed: 'Not available' };
 
 /**
  * One section of the hull as a stadium-style seat map. Seats carry no numbers:
  * green-lit means free. The pod number appears once you pick one.
  */
-export function SeatPicker({ visual, user, busy, onVisual, onPick }: { visual: number; user: MeUser | null; busy: boolean; onVisual: (v: number) => void; onPick: (pod: number) => void }) {
+export function SeatPicker({ visual, busy, onVisual, onPick }: { visual: number; busy: boolean; onVisual: (v: number) => void; onPick: (pod: number) => void }) {
   const [detail, setDetail] = useState<VisualPodDetail | null>(null);
   const [failed, setFailed] = useState(false);
   const deck = podGrid().deckOf[visual]! + 1;
@@ -40,8 +40,7 @@ export function SeatPicker({ visual, user, busy, onVisual, onPick }: { visual: n
     for (let n = detail.range[0]; n <= detail.range[1]; n++) {
       const p = byPod.get(n);
       let state: SeatState = 'free';
-      if (user?.pod?.number === n) state = 'mine';
-      else if (p?.status === 'sealed' || p?.status === 'reserved' || n in LORE_PODS) state = 'closed';
+      if (p?.status === 'sealed' || p?.status === 'reserved' || n in LORE_PODS) state = 'closed';
       else if (p?.status === 'held') state = 'held';
       else if (p?.status === 'claimed') state = 'taken';
       seats.push({ n, state, name: p?.name ?? null });
@@ -49,7 +48,7 @@ export function SeatPicker({ visual, user, busy, onVisual, onPick }: { visual: n
     const per = seats.length > 18 ? [6, 7, seats.length - 13] : [Math.ceil(seats.length / 2), Math.floor(seats.length / 2)];
     let i = 0;
     return per.map((k) => seats.slice(i, (i += k)));
-  }, [detail, user]);
+  }, [detail]);
 
   return (
     <div>
@@ -86,7 +85,6 @@ export function SeatPicker({ visual, user, busy, onVisual, onPick }: { visual: n
         <li><i className={s.free} />Free</li>
         <li><i className={s.taken} />Booked</li>
         <li><i className={s.held} />Being booked</li>
-        {user?.pod && <li><i className={s.mine} />Yours</li>}
       </ul>
     </div>
   );

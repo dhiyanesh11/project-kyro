@@ -36,7 +36,7 @@ export function Layout() {
           </button>
           <nav id="site-nav" className={`${s.nav} ${open ? s.navOpen : ''}`} aria-label="Main">
             <NavLink to="/ship">Visit</NavLink>
-            <NavLink to="/book">Book</NavLink>
+            {!user?.pod && <NavLink to="/book">Book</NavLink>}
             <NavLink to="/specs">The ship</NavLink>
             <NavLink to="/crew">Crew</NavLink>
           </nav>

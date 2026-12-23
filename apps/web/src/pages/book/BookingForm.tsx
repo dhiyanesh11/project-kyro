@@ -17,7 +17,7 @@ export type FormStep = 'job' | 'details' | 'code';
  * What it takes to book a held pod, one short screen at a time:
  *  - everyone: a job
  *  - new passengers: their details, then the emailed code
- *  - passengers who already have a pod: just confirm the move
+ * Passengers who already have a pod never get here: it is one pod each, for good.
  * Names start hidden; the switch for that sits next to the boarding pass.
  */
 export function BookingForm({ pod, user, job, onBooked, onStep }: { pod: number; user: MeUser | null; job: string | null; onBooked: (u: MeUser) => void; onStep: (s: FormStep) => void }) {
@@ -32,20 +32,6 @@ export function BookingForm({ pod, user, job, onBooked, onStep }: { pod: number;
 
   useEffect(() => onStep(step), [step, onStep]);
 
-  if (user?.pod) {
-    return (
-      <div className={s.book}>
-        <p>
-          You’re in pod <b>{formatPod(user.pod.number)}</b> now. When you move, someone else can take it.
-        </p>
-        {f.formError && <Alert>{f.formError}</Alert>}
-        <Button wide disabled={f.busy} onClick={() => f.submit(async () => onBooked(await api.post<MeUser>('/pods/move', { number: pod })))}>
-          Move to pod {formatPod(pod)}
-        </Button>
-      </div>
-    );
-  }
-
   if (step === 'job') {
     return (
       <form
@@ -58,6 +44,7 @@ export function BookingForm({ pod, user, job, onBooked, onStep }: { pod: number;
       >
         <h2>What will you do on board?</h2>
         <JobPicker value={department} onChange={setDepartment} />
+        <p className={s.note}>One pod and one job per passenger. You can’t change them after booking.</p>
         {f.formError && <Alert>{f.formError}</Alert>}
         <Button type="submit" wide disabled={f.busy}>
           {!user ? 'Next' : f.busy ? 'Booking' : `Book pod ${formatPod(pod)}`}

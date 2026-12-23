@@ -72,7 +72,7 @@ export interface ShipStatus {
   departments: Record<string, number>;
   milestones: { threshold: number; title: string; unlocked: boolean }[];
   recent: { pod: number; name: string | null }[];
-  /** Changes whenever any pod is booked, moved or freed; refetch /ship/pods when it does. */
+  /** Changes whenever any pod is booked or freed; refetch /ship/pods when it does. */
   podsVersion: number;
   updatedAt: number;
 }

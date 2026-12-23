@@ -65,7 +65,7 @@ describe('seat holds (stadium-style)', () => {
 });
 
 describe('booking', () => {
-  it('beside 069 gives 068 or 070; one pod per account; move frees the old seat', async () => {
+  it('beside 069 gives 068 or 070; one pod per account', async () => {
     const a = new Browser(t.app);
     const { number, user } = await passenger(t, a, 'window.seat', { spot: 'beside069' });
     expect([68, 70]).toContain(number);
@@ -73,11 +73,6 @@ describe('booking', () => {
 
     const again = await a.request('POST', '/api/v1/pods/claim', { number: 900, department: 'garden' });
     expect(again.json().error).toBe('already_claimed');
-
-    const moved = await a.request('POST', '/api/v1/pods/move', { number: 900 });
-    expect(moved.json().pod.number).toBe(900);
-    const b = new Browser(t.app);
-    expect((await b.request('POST', '/api/v1/pods/hold', { number })).statusCode).toBe(200);
   });
 
   it('never shows a teen’s name publicly', async () => {
@@ -117,8 +112,6 @@ describe('boarding pass', () => {
     expect(first.user.boardingNo).toBe(1);
     const second = await passenger(t, new Browser(t.app), 'second_one', { number: 501 });
     expect(second.user.boardingNo).toBe(2);
-    const moved = await a.request('POST', '/api/v1/pods/move', { number: 700 });
-    expect(moved.json().boardingNo).toBe(1);
     await a.request('DELETE', '/api/v1/me', { password: 'long enough pass' });
     const third = await passenger(t, new Browser(t.app), 'third_one', { number: 502 });
     expect(third.user.boardingNo).toBe(3);

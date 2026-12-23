@@ -89,8 +89,8 @@ export default function Home() {
 
       <section className="section container">
         <h2>Everyone aboard has a job</h2>
-        <p>Tap the one you want and book with it.</p>
-        <JobGrid status={status} />
+        <p>{user?.pod ? 'You have yours. These are the people you’ll work with.' : 'Tap the one you want and book with it.'}</p>
+        <JobGrid status={status} bookable={!user?.pod} />
       </section>
 
       <section className={`container ${s.sealed}`}>
@@ -98,10 +98,14 @@ export default function Home() {
         <div>
           <h2>Pod 069 is not available</h2>
           <p>It was welded shut when we found the ship. The heartbeat counter always reads one more than the passenger list, and that is where the extra one is.</p>
-          <p>You can book the pod next to it.</p>
-          <ButtonLink to="/book?pod=68" variant="danger">
-            Sleep beside 069
-          </ButtonLink>
+          {!user?.pod && (
+            <>
+              <p>You can book the pod next to it.</p>
+              <ButtonLink to="/book?pod=68" variant="danger">
+                Sleep beside 069
+              </ButtonLink>
+            </>
+          )}
         </div>
       </section>
 

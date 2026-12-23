@@ -67,6 +67,11 @@ function prepare(db: DB) {
     reviveDevice: db.prepare('UPDATE devices SET revoked_at = NULL, trusted_at = NULL, label = ?, last_seen_at = ? WHERE id = ?'),
     seenDevice: db.prepare('UPDATE devices SET last_seen_at = ?, label = ? WHERE id = ?'),
     deleteUnverified: db.prepare('DELETE FROM users WHERE id = ? AND email_verified_at IS NULL'),
+    keepHold: db.prepare('UPDATE pod_holds SET user_id = NULL WHERE user_id = ? AND device_hash = ?'),
+    pendingHere: db.prepare(
+      `SELECT u.id FROM users u JOIN devices d ON d.user_id = u.id
+        WHERE u.username = ? AND u.email_verified_at IS NULL AND d.token_hash = ?`,
+    ).pluck(),
     trustDevice: db.prepare('UPDATE devices SET trusted_at = ? WHERE id = ?'),
 
     insertChallenge: db.prepare(
@@ -143,8 +148,15 @@ export class AuthRepo {
   challenge = (id: string) => this.q.challenge.get(id) as ChallengeRow | undefined;
   failAttempt = (id: string) => this.q.failAttempt.run(id);
   consume = (id: string, now: number) => this.q.consume.run(now, id).changes === 1;
-  /** Only ever removes accounts whose email was never confirmed. */
-  deleteUnverified = (id: string) => this.q.deleteUnverified.run(id);
+  /** Only ever removes accounts whose email was never confirmed. A seat held by this browser stays held. */
+  deleteUnverified(id: string, deviceHash: Buffer): void {
+    this.db.transaction(() => {
+      this.q.keepHold.run(id, deviceHash);
+      this.q.deleteUnverified.run(id);
+    })();
+  }
+  /** An unconfirmed sign-up with this username, started in this same browser. */
+  pendingHere = (username: string, deviceHash: Buffer) => this.q.pendingHere.get(username, deviceHash) as string | undefined;
   resendChallenge = (id: string, codeHash: Buffer, now: number, expiresAt: number) => this.q.resend.run(codeHash, now, expiresAt, id);
   supersede = (userId: string, purpose: string, now: number) => this.q.supersede.run(now, userId, purpose);
 

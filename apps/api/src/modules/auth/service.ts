@@ -113,6 +113,7 @@ export class AuthService {
       });
     })();
     const email = this.emailOf(user);
+    if (purpose === 'verify_email') this.pods.extendBooking(user.id);
     const context = purpose === 'new_device' ? `Device: ${deviceLabel(meta.userAgent)}` : undefined;
     await this.mail(email, Templates.otp(code, REASONS[purpose], OTP_TTL_MS / 60_000, context), purpose === 'verify_email' ? 'signup' : 'essential');
     return {
@@ -138,7 +139,10 @@ export class AuthService {
     }
     // Someone who never entered their code can start again with the same email.
     const unfinished = this.repo.userByEmail(this.ctx.vault.index(input.email));
-    if (unfinished && !unfinished.email_verified_at) this.repo.deleteUnverified(unfinished.id);
+    if (unfinished && !unfinished.email_verified_at) this.repo.deleteUnverified(unfinished.id, meta.deviceHash);
+    // A mistyped email: the same browser may use its username again with the right one.
+    const mistyped = this.repo.pendingHere(input.username, meta.deviceHash);
+    if (mistyped) this.repo.deleteUnverified(mistyped, meta.deviceHash);
     if (this.repo.nameTaken(input.username)) {
       throw new AppError(409, 'invalid_input', 'Please fix the highlighted fields.', { username: 'That username is taken' });
     }
@@ -184,14 +188,16 @@ export class AuthService {
   }
 
   async login(input: LoginInput, meta: RequestMeta): Promise<AuthResult> {
-    const key = sha256(input.identifier).toString('base64');
+    const byEmail = input.identifier.includes('@');
+    // Counted per inbox, so other spellings of the same address don't give extra tries.
+    const key = (byEmail ? this.ctx.vault.index(input.identifier) : sha256(input.identifier)).toString('base64');
     const wait = this.loginFailures.retryAfter(key);
     if (wait) throw Errors.tooMany(wait, 'Too many failed sign-ins for this account. Try again later.');
     const address = meta.ipHash.toString('base64');
     const addressWait = this.addressFailures.retryAfter(address);
     if (addressWait) throw Errors.tooMany(addressWait, 'Too many failed sign-ins from this network. Try again later.');
 
-    const user = input.identifier.includes('@')
+    const user = byEmail
       ? this.repo.userByEmail(this.ctx.vault.index(input.identifier))
       : this.repo.userByName(input.identifier);
     const ok = await verifyPassword(user?.password_hash, input.password);
@@ -247,7 +253,7 @@ export class AuthService {
       if (c.purpose === 'verify_email') this.repo.verifyEmail(user.id, now);
       this.repo.trustDevice(device.id, now);
     })();
-    if (c.purpose === 'verify_email') this.pods.completeBooking(user.id, { department: 'library', showPublic: false });
+    if (c.purpose === 'verify_email') this.pods.completeBooking(user.id);
     audit(this.ctx.db, user.id, `auth.otp_${c.purpose}`, { ip: meta.ip, device: device.label });
     return this.issueSession(user, device.id);
   }
@@ -263,6 +269,7 @@ export class AuthService {
     if (!user) return {};
     const code = otpCode();
     this.repo.resendChallenge(c.id, this.codeHash(c.id, code), now, now + OTP_TTL_MS);
+    if (c.purpose === 'verify_email') this.pods.extendBooking(user.id);
     await this.mail(this.emailOf(user), Templates.otp(code, REASONS[c.purpose], OTP_TTL_MS / 60_000), c.purpose === 'verify_email' ? 'signup' : 'essential');
     return this.ctx.config.showCodes ? { devCode: code } : {};
   }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import type { DeviceInfo, MeUser, MyPod } from '@ark/shared';
 import { Alert, Button, ButtonLink, Field, Switch } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
@@ -183,14 +183,6 @@ export default function Me() {
     <div className={`container ${s.page}`}>
       {user.pod ? <Pass user={user} pod={user.pod} fresh={fresh} onUser={setUser} /> : <NoPod />}
       <section className={s.settings} aria-label="Settings">
-        {user.pod && (
-          <Link to="/book" className={s.line}>
-            <span>Move to another pod</span>
-            <svg viewBox="0 0 10 16" aria-hidden>
-              <path d="M2 2l6 6-6 6" />
-            </svg>
-          </Link>
-        )}
         <Devices onLogoutAll={() => leave(true)} />
         <a href={api.streamUrl('/me/export')} className={s.line} download>
           <span>

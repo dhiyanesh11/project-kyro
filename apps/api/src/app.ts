@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { AppConfig } from './config/index.js';
 import type { AppContext, ShipEvents } from './context.js';
+import { reindexEmails } from './db/emailIndex.js';
 import { openDatabase } from './db/index.js';
 import { EmailVault } from './lib/emailVault.js';
 import { ConsoleMailer, type Mailer, SmtpMailer } from './lib/mailer.js';
@@ -61,6 +62,8 @@ export async function buildApp(config: AppConfig, deps: { mailer?: Mailer } = {}
         : new ConsoleMailer(app.log)),
     events: new EventEmitter<ShipEvents>(),
   };
+  const reindexed = reindexEmails(db, ctx.vault);
+  if (reindexed && (reindexed.changed || reindexed.shared)) app.log.info(reindexed, 'email lookup updated');
   const cookies = new Cookies(config);
   const ship = new ShipService(ctx);
   const pods = new PodService(ctx);

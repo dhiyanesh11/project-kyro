@@ -65,7 +65,6 @@ export const holdSchema = z
   .refine((v) => (v.number === undefined) !== (v.spot === undefined), 'Pick a pod number or a spot');
 
 export const claimSchema = bookingSchema;
-export const moveSchema = z.object({ number: podNumber });
 
 export const deleteAccountSchema = z.object({ password: z.string().min(1).max(128) });
 

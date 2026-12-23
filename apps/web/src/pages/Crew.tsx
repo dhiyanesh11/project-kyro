@@ -17,7 +17,7 @@ export default function Crew() {
         <h1>The crew</h1>
         <p>{onBoard >= COUNT_FROM ? `${fmt(onBoard)} people have a pod and a job on this ship.` : 'Boarding is open, and every job still needs people.'} You only see the names of passengers who chose to show theirs.</p>
       </header>
-      <JobGrid status={status} />
+      <JobGrid status={status} bookable={!user?.pod} />
       <section className={s.latest}>
         <div>
           <h2>Latest to board</h2>

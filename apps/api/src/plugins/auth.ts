@@ -1,6 +1,6 @@
 import type { FastifyRequest } from 'fastify';
 import type { AppContext } from '../context.js';
-import { Errors } from '../lib/errors.js';
+import { AppError, Errors } from '../lib/errors.js';
 import type { Cookies } from './cookies.js';
 
 export interface AuthState {
@@ -45,6 +45,17 @@ export function makeAuthGuards(ctx: AppContext, cookies: Cookies) {
     req.auth = { userId: claims.sub, sessionId: row.id, deviceId: row.deviceId, role: row.role, authAt: claims.authAt };
   }
 
+  /** Signed-in user id if a valid session is present. For routes that also work signed out. */
+  async function optionalUser(req: FastifyRequest): Promise<string | null> {
+    try {
+      await requireAuth(req);
+      return req.auth!.userId;
+    } catch (err) {
+      if (err instanceof AppError && err.status === 401) return null;
+      throw err;
+    }
+  }
+
   /** Admin routes: role check plus a password/OTP proof within the last 30 minutes. */
   async function requireAdmin(req: FastifyRequest): Promise<void> {
     await requireAuth(req);
@@ -55,7 +66,7 @@ export function makeAuthGuards(ctx: AppContext, cookies: Cookies) {
     }
   }
 
-  return { requireAuth, requireAdmin };
+  return { requireAuth, optionalUser, requireAdmin };
 }
 
 export function authOf(req: FastifyRequest): AuthState {

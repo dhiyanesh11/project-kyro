@@ -58,14 +58,16 @@ docs/DEPLOY-VERCEL-RENDER.md  website on Vercel, API on Render
 
 1. **Board the ship** → the hull turns to X-ray glass and shows all 4,824 drawn pods. Each stands for about 21 real pods.
 2. **Tap anywhere on the grid** → the camera glides to that section, and a stadium-style seat map shows its real pods: free, booked, someone-else-is-booking, sealed (069), or reserved (067, 777, 999, 100,000).
-3. **Tap a free seat** → it is **held for you for 10 minutes** and nobody else can take it. One hold per browser; choosing another seat releases the first. At most 60 open holds per network: room for many phones behind one mobile address, not for a script.
+3. **Tap a free seat** → it is **held for you for 10 minutes** and nobody else can take it. One hold per browser; choosing another seat releases the first. Passengers who have a pod can't hold any. At most 60 open holds per network: room for many phones behind one mobile address, not for a script.
 4. **Book it**:
-   - **New passengers** pick a job, then fill in username, email, password, date of birth and the terms. They pass the bot check and enter the 6-digit email code. The pod becomes theirs only when the code is confirmed, and their boarding pass prints.
-   - **Signed-in passengers** without a pod pick a job and confirm. Those who already have a pod can **move** there, and the old seat is freed in the same step.
-5. Every verified account has exactly one pod, so **passengers on board = verified accounts**. The counter starts at 0 and moves live.
+   - **New passengers** pick a job, then fill in username, email, password, date of birth and the terms. They pass the bot check and enter the 6-digit email code. The pod becomes theirs only when the code is confirmed, and their boarding pass prints. The hold lasts longer than any code, so the pass always shows the pod and job they picked. If they let go of the seat first, they choose again.
+   - **Signed-in passengers** without a pod pick a job and confirm. Those who already have a pod see it, with a button to their boarding pass. **A booked pod is final:** no second booking, no moving.
+   - **Logged out, but someone boarded from this browser before:** the page asks them to log in first. Someone else on the same device can still go on.
+5. **Passengers on board = booked pods**, and an account can only ever have one. The counter starts at 0 and moves live.
 
 Rules enforced on the server:
-- One pod per account; the email is unique and encrypted.
+- One pod per account; the email is unique and encrypted. Aliases count as the same inbox: dots and `+` on Gmail, `+` on Outlook, iCloud, Proton and Fastmail (`inboxOf` in `apps/api/src/lib/emailVault.ts`).
+- Nobody can sign up while logged in.
 - Seats are checked inside a database transaction, so two people can never get the same seat.
 - Under-18 names are never public.
 - Unconfirmed sign-ups are deleted after 7 days.
@@ -73,7 +75,7 @@ Rules enforced on the server:
 
 ## The boarding pass
 
-- **Passenger number:** given once, in the order people board (migration 4). It never changes when they move pods and is never reused. Numbers up to 1,000 get a "Founding crew" stamp (`FOUNDING_CREW` in `packages/shared/src/canon.ts`).
+- **Passenger number:** given once, in the order people board (migration 4). It never changes and is never reused. Numbers up to 1,000 get a "Founding crew" stamp (`FOUNDING_CREW` in `packages/shared/src/canon.ts`).
 - **Picture:** drawn in the browser on a canvas (`apps/web/src/pass/drawPass.ts`), so the server does no image work. The shared copy is 1080×1920, with the pass clear of the bars Instagram draws over a story. Phones open their share sheet, computers download it, and browsers inside Instagram and Facebook show it to press and hold.
 - **Link and QR code:** `/p/<pod>` shows the pass and offers the closest free pod, next door if possible. It answers from `GET /api/v1/ship/pass/:pod`, which holds nothing the seat map doesn't already show.
 - **Names:** hidden until the passenger turns on "Show my name to others". Always hidden for under-18s, on the server.

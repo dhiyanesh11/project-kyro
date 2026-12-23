@@ -152,4 +152,12 @@ CREATE UNIQUE INDEX users_boarding_no ON users(boarding_no);
 INSERT INTO settings (key, value, updated_at) SELECT 'boarding_seq', CAST(COALESCE(MAX(boarding_no), 0) AS TEXT), 0 FROM users;
 `,
   },
+  {
+    version: 5,
+    name: 'devices_token',
+    sql: `
+-- "Has someone already boarded from this browser?" is asked on every visit to the booking page.
+CREATE INDEX devices_token ON devices(token_hash);
+`,
+  },
 ];

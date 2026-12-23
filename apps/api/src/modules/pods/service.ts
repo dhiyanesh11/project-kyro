@@ -49,6 +49,8 @@ export interface Who {
   ipHash?: Buffer;
 }
 
+const alreadyAboard = () => new AppError(409, 'already_claimed', 'You already have a pod. It’s one pod per passenger, and it can’t be changed.');
+
 const taken = (msg = 'Someone just took that pod. Pick another one.', suggestion?: number | null) =>
   new AppError(409, 'pod_taken', msg, suggestion ? { number: `Nearest free pod: ${suggestion}` } : undefined);
 
@@ -75,6 +77,11 @@ export class PodService {
       insertHold: db.prepare(
         'INSERT INTO pod_holds (number, device_hash, ip_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)',
       ),
+      extend: db.prepare('UPDATE pod_holds SET expires_at = MAX(expires_at, ?) WHERE user_id = ?'),
+      boardedHere: db.prepare(
+        `SELECT 1 FROM devices d JOIN pods p ON p.user_id = d.user_id
+          WHERE d.token_hash = ? AND d.trusted_at IS NOT NULL AND d.revoked_at IS NULL LIMIT 1`,
+      ).pluck(),
       attach: db.prepare('UPDATE pod_holds SET user_id = ?, department = ?, show_public = ?, expires_at = ? WHERE number = ?'),
       takenInRange: db.prepare('SELECT number FROM pods WHERE number BETWEEN ? AND ? UNION SELECT number FROM pod_holds WHERE number BETWEEN ? AND ?').pluck(),
       podOfUser: db.prepare('SELECT number FROM pods WHERE user_id = ?').pluck(),
@@ -89,7 +96,6 @@ export class PodService {
         `SELECT p.department, u.boarding_no AS boardingNo, CASE WHEN p.show_public = 1 THEN u.username END AS name
            FROM pods p JOIN users u ON u.id = p.user_id WHERE p.number = ? AND p.status = 'claimed'`,
       ),
-      movePod: db.prepare('UPDATE pods SET number = ? WHERE user_id = ?'),
     };
   }
 
@@ -172,10 +178,19 @@ export class PodService {
     return h ? { number: h.number, expiresAt: h.expires_at } : null;
   }
 
-  /** Hold one seat for this browser. Holding another seat releases the previous one. */
+  /** Did a passenger who still has their pod log in on this browser before? */
+  boardedHere(deviceHash: Buffer): boolean {
+    return this.q.boardedHere.get(deviceHash) !== undefined;
+  }
+
+  /**
+   * Hold one seat for this browser. Holding another seat releases the previous one. If a sign-up is
+   * waiting for its email code, the booking goes along to the new seat. Passengers with a pod can't hold any.
+   */
   hold(input: HoldInput, who: Who & { ipHash: Buffer }): HoldInfo {
     const now = Date.now();
     const result = this.ctx.db.transaction(() => {
+      if (who.userId && this.q.podOfUser.get(who.userId) !== undefined) throw alreadyAboard();
       this.q.purge.run(now);
       if ((this.q.ipHolds.get(who.ipHash, now - HOLD_MS) as number) >= MAX_HOLDS_PER_IP) {
         throw new AppError(429, 'rate_limited', 'Too many seats held from this network. Finish one booking first.', undefined, 120);
@@ -185,11 +200,13 @@ export class PodService {
       if (!this.available(n, who)) {
         throw n in LORE_PODS ? taken(`Pod ${n}? Already taken. Of course.`) : taken(undefined, this.nearestFree(n, who));
       }
+      const before = this.q.holdOfDevice.get(who.deviceHash) as HoldRow | undefined;
       this.q.dropDevice.run(who.deviceHash);
       if (who.userId) this.q.dropUser.run(who.userId);
       this.q.dropNumber.run(n); // our own stale hold on the same seat
       this.q.insertHold.run(n, who.deviceHash, who.ipHash, now + HOLD_MS, now);
       if (who.userId) this.q.attach.run(who.userId, null, 0, now + HOLD_MS, n);
+      else if (before?.user_id) this.q.attach.run(before.user_id, before.department, before.show_public, now + HOLD_MS, n);
       return { number: n, expiresAt: now + HOLD_MS };
     })();
     this.ctx.events.emit('changed');
@@ -225,26 +242,26 @@ export class PodService {
     this.ctx.events.emit('changed');
   }
 
+  /** A new code was sent: the seat stays held for longer than that code works. */
+  extendBooking(userId: string): void {
+    this.q.extend.run(Date.now() + BOOKING_HOLD_MS, userId);
+  }
+
   /**
-   * After the email code: the held seat becomes the passenger's pod. Holds are
-   * not cleared until then, so the seat normally survives; if it was lost (code
-   * entered very late), the nearest free pod is given instead. Every verified
-   * passenger always ends up with exactly one pod.
+   * After the email code: the held seat becomes the passenger's pod. The hold outlives every
+   * code, so it is only gone if they let go of it. Then they choose again (null): a boarding
+   * pass never shows a pod or a job that its passenger didn't pick.
    */
-  completeBooking(userId: string, fallback: { department: string; showPublic: boolean }): number | null {
+  completeBooking(userId: string): number | null {
     const now = Date.now();
     const done = this.ctx.db.transaction(() => {
       if (this.q.podOfUser.get(userId) !== undefined) return null;
       const h = this.q.holdOfUser.get(userId) as HoldRow | undefined;
-      const who: Who = { userId, deviceHash: h?.device_hash ?? Buffer.alloc(32) };
-      const wanted = h?.number ?? randomInt(1, TOTAL_PODS + 1);
-      const n = this.available(wanted, who) ? wanted : this.nearestFree(wanted, who);
-      if (n === null) return null;
-      this.q.insertPod.run(n, userId, h?.department ?? fallback.department, h ? h.show_public : fallback.showPublic ? 1 : 0, now);
+      if (!h || !this.available(h.number, { userId, deviceHash: h.device_hash })) return null;
+      this.q.insertPod.run(h.number, userId, h.department, h.show_public, now);
       this.numberPassenger(userId);
       this.q.dropUser.run(userId);
-      this.q.dropNumber.run(n);
-      return n;
+      return h.number;
     })();
     if (done !== null) {
       audit(this.ctx.db, userId, 'pod.booked', { pod: done });
@@ -253,14 +270,12 @@ export class PodService {
     return done;
   }
 
-  /** Signed-in passenger without a pod books one directly. One pod per account. */
+  /** Signed-in passenger without a pod books one directly. One pod per account, for good. */
   claim(userId: string, ageBand: 'teen' | 'adult', input: BookingInput, who: Who): number {
     const now = Date.now();
     const n = this.ctx.db.transaction(() => {
       this.q.purge.run(now);
-      if (this.q.podOfUser.get(userId) !== undefined) {
-        throw new AppError(409, 'already_claimed', 'You already have a pod. Use “Move here” to change it.');
-      }
+      if (this.q.podOfUser.get(userId) !== undefined) throw alreadyAboard();
       if (!this.available(input.number, who)) throw taken(undefined, this.nearestFree(input.number, who));
       this.q.insertPod.run(input.number, userId, input.department, ageBand === 'adult' && input.showPublic ? 1 : 0, now);
       this.numberPassenger(userId);
@@ -270,25 +285,6 @@ export class PodService {
       return input.number;
     })();
     audit(this.ctx.db, userId, 'pod.booked', { pod: n, department: input.department });
-    this.ctx.events.emit('changed');
-    return n;
-  }
-
-  /** Change seat: the old pod is freed in the same transaction. */
-  move(userId: string, number: number, who: Who): number {
-    const n = this.ctx.db.transaction(() => {
-      this.q.purge.run(Date.now());
-      const current = this.q.podOfUser.get(userId) as number | undefined;
-      if (current === undefined) throw new AppError(409, 'no_pod', 'Book a pod first.');
-      if (current === number) return number;
-      if (!this.available(number, who)) throw taken(undefined, this.nearestFree(number, who));
-      this.q.movePod.run(number, userId);
-      this.q.dropNumber.run(number);
-      this.q.dropDevice.run(who.deviceHash);
-      this.q.dropUser.run(userId);
-      return number;
-    })();
-    audit(this.ctx.db, userId, 'pod.moved', { pod: n });
     this.ctx.events.emit('changed');
     return n;
   }

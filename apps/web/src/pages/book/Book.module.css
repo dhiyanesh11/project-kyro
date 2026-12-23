@@ -24,7 +24,7 @@
 .offer svg { width: 100%; height: auto; }
 .offer h2 { font-size: 2.8rem; }
 .offer p { margin: 6px 0 0; font-size: 0.94rem; }
-.offer > button { grid-column: 1 / -1; }
+.offer > button, .offer > a { grid-column: 1 / -1; }
 
 .sectionHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .sectionHead strong { font: 700 1.01rem/1.35 var(--font-body); color: var(--gold); }
@@ -40,7 +40,6 @@
 .taken { background: #8d7132; border-color: #8d7132; }
 .held { background: repeating-linear-gradient(45deg, #39435c 0 6px, #2a3248 6px 12px); border-color: #4a5571; }
 .closed { background: #1a1f2e; border-color: #2a3043; }
-.mine { background: var(--ice); border-color: #fff; }
 .key { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; padding: 0; font: 700 0.75rem/1.35 var(--font-body); color: var(--text-dim); }
 .key li { display: flex; align-items: center; gap: 6px; }
 .key i { width: 12px; height: 15px; border-radius: 6px 6px 3px 3px; border: 2px solid; }
@@ -48,6 +47,8 @@
 .ticket { white-space: nowrap; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 6px 14px 0; background: var(--stripe) top / 100% 6px no-repeat var(--deck-2); }
 .ticket strong { font: 800 1.9rem/1 var(--font-title); color: var(--hull); }
 .ticket span { font-size: 0.88rem; color: var(--text-dim); }
+.ticket button { margin-left: auto; }
+.ticket time + button { margin-left: 0; }
 .ticket time { margin-left: auto; font: 700 1rem var(--font-body); font-variant-numeric: tabular-nums; }
 .ticket button { min-height: 44px; padding: 0 0 0 4px; border: 0; background: none; color: var(--ice); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; font-size: 0.9rem; }
 @media (max-width: 350px) { .ticket span { display: none; } }

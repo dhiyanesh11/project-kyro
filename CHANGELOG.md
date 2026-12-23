@@ -1,5 +1,21 @@
 # Changes
 
+## 24 December 2026
+
+**One passenger, one pod, for good**
+- A booked pod is final. Before, "Book" let a passenger move as often as they liked, and every move printed a new boarding pass and broke the link on the old one. `POST /pods/move` is gone.
+- Passengers with a pod see it on the booking page, with a button to their pass. "Book" is gone from their menu.
+- Nobody can sign up for a second account while logged in, and passengers can't hold extra seats.
+- `name+2@gmail.com` and `n.a.m.e@gmail.com` count as one inbox, so they get one pod. Older accounts are brought along once, on the next start.
+- Logged out on a browser that already boarded: the booking page asks you to log in before it offers another pod.
+
+**The pass always shows what you picked**
+- A slow email or a new code no longer ends in a random pod and the job "Library".
+- Changing the pod while the code is on its way books the new one.
+- A mistyped email can be corrected without "That username is taken".
+
+Database migration 5 (an index) runs by itself on the next start.
+
 ## 2.0.0
 
 Everything from v1 and patches 1 to 4 is in here, plus:

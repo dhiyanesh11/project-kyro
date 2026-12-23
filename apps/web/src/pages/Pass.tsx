@@ -20,8 +20,8 @@ export default function Pass() {
     return (
       <div className={`container ${s.lost}`}>
         <h1>{pod ? `Pod ${formatPod(pod)} is empty` : 'This pass doesn’t exist'}</h1>
-        <p>{pod ? 'Its passenger moved or left the ship. You could sleep here.' : 'Check the link, or pick a pod of your own.'}</p>
-        <ButtonLink to={pod ? `/book?pod=${pod}` : '/book'}>{pod ? 'Take this pod' : 'Book a pod'}</ButtonLink>
+        <p>{pod ? user?.pod ? 'Nobody sleeps here right now.' : 'Nobody sleeps here right now. You could.' : user?.pod ? 'Check the link and try again.' : 'Check the link, or pick a pod of your own.'}</p>
+        {user?.pod ? <ButtonLink to="/me">See my pass</ButtonLink> : <ButtonLink to={pod ? `/book?pod=${pod}` : '/book'}>{pod ? 'Take this pod' : 'Book a pod'}</ButtonLink>}
       </div>
     );
   }

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { DEPARTMENTS, type AuthNext, type HoldInfo } from '@ark/shared';
 import { EmailField } from '../../components/EmailField';
 import { JobPicker } from '../../components/JobPicker';
@@ -14,7 +14,7 @@ import s from '../Page.module.css';
 
 /** Quick boarding: the ship finds a free pod by a window. Exact seats are picked on the 3D ship. */
 export default function Join() {
-  const { handleNext } = useAuth();
+  const { user, handleNext } = useAuth();
   const navigate = useNavigate();
   const [token, setToken] = useState<string>();
   const [department, setDepartment] = useState<string>(DEPARTMENTS[0]!.slug);
@@ -34,6 +34,8 @@ export default function Join() {
       navigate(handleNext(next) === 'otp' ? '/verify' : '/me?new=1');
     });
   };
+
+  if (user) return <Navigate to={user.pod ? '/me' : '/book'} replace />;
 
   return (
     <AuthLayout picture={posterUrl(department)}>

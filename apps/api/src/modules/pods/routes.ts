@@ -1,9 +1,9 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
   TOTAL_PODS,
 } from '@ark/shared';
-import { claimSchema, holdSchema, moveSchema } from '@ark/shared/schemas';
+import { claimSchema, holdSchema } from '@ark/shared/schemas';
 import type { AppContext } from '../../context.js';
 import { Errors, parse } from '../../lib/errors.js';
 import { authOf, makeAuthGuards } from '../../plugins/auth.js';
@@ -13,17 +13,7 @@ import { loadMe } from '../me/service.js';
 import type { PodService } from './service.js';
 
 export async function podRoutes(app: FastifyInstance, { ctx, cookies, pods }: { ctx: AppContext; cookies: Cookies; pods: PodService }) {
-  const { requireAuth } = makeAuthGuards(ctx, cookies);
-
-  /** Signed-in user id if a valid session is present; holds work signed-out too. */
-  async function optionalUser(req: FastifyRequest): Promise<string | null> {
-    try {
-      await requireAuth(req);
-      return authOf(req).userId;
-    } catch {
-      return null;
-    }
-  }
+  const { requireAuth, optionalUser } = makeAuthGuards(ctx, cookies);
 
   const me = (userId: string) => {
     const user = loadMe(ctx, userId);
@@ -40,7 +30,8 @@ export async function podRoutes(app: FastifyInstance, { ctx, cookies, pods }: { 
   app.get('/hold', async (req, reply) => {
     const d = deviceContext(req, reply, cookies, ctx.config);
     reply.header('cache-control', 'no-store');
-    return { hold: pods.currentHold({ userId: await optionalUser(req), deviceHash: d.deviceHash }) };
+    const userId = await optionalUser(req);
+    return { hold: pods.currentHold({ userId, deviceHash: d.deviceHash }), boardedHere: userId === null && pods.boardedHere(d.deviceHash) };
   });
 
   app.post('/hold', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (req, reply) => {
@@ -60,14 +51,6 @@ export async function podRoutes(app: FastifyInstance, { ctx, cookies, pods }: { 
     const { userId } = authOf(req);
     const d = deviceContext(req, reply, cookies, ctx.config);
     pods.claim(userId, me(userId).ageBand, input, { userId, deviceHash: d.deviceHash });
-    return me(userId);
-  });
-
-  app.post('/move', { preHandler: requireAuth, config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (req, reply) => {
-    const { number } = parse(moveSchema, req.body);
-    const { userId } = authOf(req);
-    const d = deviceContext(req, reply, cookies, ctx.config);
-    pods.move(userId, number, { userId, deviceHash: d.deviceHash });
     return me(userId);
   });
 

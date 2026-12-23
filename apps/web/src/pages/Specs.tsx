@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react';
 import { ButtonLink } from '../components/ui';
 import { art } from '../lib/art';
+import { useAuth } from '../lib/auth';
 import { YOUTUBE } from '../lib/site';
 import { FACTS, PARTS, STILLS } from './specsData';
 import s from './Specs.module.css';
 
 export default function Specs() {
+  const { user } = useAuth();
   return (
     <div className="container">
       <section className={s.drawing}>
@@ -40,8 +42,8 @@ export default function Specs() {
         </dl>
         <div className={s.go}>
           <ButtonLink to="/ship">Visit the ship</ButtonLink>
-          <ButtonLink to="/book" variant="ghost">
-            Book your pod
+          <ButtonLink to={user?.pod ? '/me' : '/book'} variant="ghost">
+            {user?.pod ? 'My boarding pass' : 'Book your pod'}
           </ButtonLink>
         </div>
       </section>

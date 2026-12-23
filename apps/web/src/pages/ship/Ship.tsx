@@ -88,7 +88,7 @@ export default function Ship() {
           <Button variant="cyan" onClick={() => setXray((v) => !v)}>
             {xray ? 'Show the hull' : 'See inside'}
           </Button>
-          <ButtonLink to="/book">{user?.pod ? 'Move my pod' : 'Book your pod'}</ButtonLink>
+          <ButtonLink to={user?.pod ? '/me' : '/book'}>{user?.pod ? 'My boarding pass' : 'Book your pod'}</ButtonLink>
         </div>
         <CompartmentRail />
       </div>

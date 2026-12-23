@@ -1,0 +1,89 @@
+# Production stack on one small VM. No inbound ports: Cloudflare Tunnel dials out,
+# so the server can keep every port closed except SSH.
+# Day to day, use infra/server/release.sh. By hand:
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d --wait
+
+name: ark100k
+
+services:
+  api:
+    image: ${API_IMAGE:?set API_IMAGE}
+    restart: unless-stopped
+    init: true
+    env_file: ./api.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8787
+      DATABASE_PATH: /data/ark.db
+      TRUST_CF: "true"
+    volumes:
+      - ark-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 256
+    # internal: where the tunnel reaches it. egress: it has to call out to the mail
+    # server, Turnstile, DNS and the breached-password check.
+    networks: [internal, egress]
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+      start_interval: 2s
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  # Public hostname api.<domain> → http://api:8787 is configured in the Cloudflare dashboard.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [internal, egress]
+    logging: *logging
+
+  # Continuous SQLite replication to Cloudflare R2 (point-in-time restore).
+  backup:
+    image: litestream/litestream:0.5.21
+    restart: unless-stopped
+    command: replicate
+    # The same user that owns the database file (node, uid 1000, in the API image).
+    user: "1000:1000"
+    volumes:
+      - ark-data:/data
+      - ./litestream/litestream.yml:/etc/litestream.yml:ro
+    environment:
+      LITESTREAM_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?set R2_ACCESS_KEY_ID}
+      LITESTREAM_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?set R2_SECRET_ACCESS_KEY}
+      R2_ENDPOINT: ${R2_ENDPOINT:?set R2_ENDPOINT}
+      R2_BUCKET: ${R2_BUCKET:-ark100k-backups}
+    # The API creates the database and its folder permissions first.
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [egress]
+    logging: *logging
+
+volumes:
+  ark-data:
+
+networks:
+  internal:
+    internal: true
+  egress: {}

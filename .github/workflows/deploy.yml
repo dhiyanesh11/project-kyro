@@ -1,0 +1,118 @@
+name: Deploy
+
+# Manual only: you test locally, push, then press "Run workflow".
+# Order: checks, then the API (goes back by itself if it doesn't start), then the website.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [both, web, api]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run secrets:check
+      - run: npm run check
+
+  api-image:
+    needs: check
+    if: inputs.target != 'web'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ark100k-api:${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  api-release:
+    needs: api-image
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      # The server's copy of the stack always matches the code. Its .env files are never touched.
+      - name: Copy the stack to the server
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          source: infra/docker-compose.prod.yml,infra/litestream/litestream.yml,infra/server/release.sh,infra/server/restore.sh
+          target: ark100k
+      - name: Release, wait until healthy, roll back if not
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          script: bash ~/ark100k/infra/server/release.sh ${{ needs.api-image.outputs.image }}
+      - name: Check it from the outside
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.VITE_API_URL }}/healthz"
+
+  web:
+    needs: [check, api-release]
+    # Runs after the API when both are deployed, and on its own for "web".
+    if: ${{ !cancelled() && needs.check.result == 'success' && inputs.target != 'api' && (needs.api-release.result == 'success' || needs.api-release.result == 'skipped') && (inputs.target == 'web' || needs.api-release.result == 'success') }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build -w @ark/web
+        env:
+          ARK_DEPLOY: 1 # stops here if a setting is missing
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
+          VITE_ADSENSE_SLOT_HOME_TOP: ${{ vars.VITE_ADSENSE_SLOT_HOME_TOP }}
+          VITE_ADSENSE_SLOT_HOME_BOTTOM: ${{ vars.VITE_ADSENSE_SLOT_HOME_BOTTOM }}
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/dist --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main

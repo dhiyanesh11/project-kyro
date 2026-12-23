@@ -1,0 +1,32 @@
+/* Taken from the ship: hull white, night over the pad, one gold stripe. Change colours here only. */
+:root {
+  --night: #0b1322;
+  --deck: #131e35;
+  --deck-2: #1b2945;
+  --line: #31415f;
+  --hull: #eef1f5;
+  --text: #e3e8f0;
+  --text-dim: #a5b1c6;
+  --gold: #f2b632;
+  --ice: #86d3e6;
+  --red: #ef6461;
+  --green: #55c98c;
+  --ink: #0b1322;
+
+  --font-title: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'B612', Verdana, sans-serif;
+
+  --radius: 4px;
+  --page-max: 1160px;
+  --header-h: 60px;
+
+  /* Buttons and fields: tallest under a thumb, slimmer under a mouse. Never under 44px. */
+  --btn-h: 52px;
+  --btn-x: 20px;
+  --btn-text: 1rem;
+
+  /* The hull's double stripe. */
+  --stripe: linear-gradient(var(--gold) 0 3px, transparent 3px 5px, var(--gold) 5px 6px);
+}
+@media (min-width: 700px) { :root { --btn-h: 50px; --btn-x: 26px; } }
+@media (min-width: 1100px) and (pointer: fine) { :root { --btn-h: 47px; --btn-x: 28px; --btn-text: 0.96rem; } }

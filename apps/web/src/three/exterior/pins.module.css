@@ -1,0 +1,10 @@
+.pin { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 11px; border: 0; border-radius: var(--radius); background: rgb(11 19 34 / 0.88); color: var(--hull); font: 700 0.8rem/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+.pin:hover { background: var(--gold); color: var(--ink); }
+.pin i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.pin:hover i { background: var(--ink); }
+.left { transform-origin: right center; }
+.right { transform-origin: left center; }
+
+.door { min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius); background: rgb(11 19 34 / 0.86); color: var(--hull); font: 700 0.86rem/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+.door:hover { background: var(--gold); color: var(--ink); }
+@media (max-width: 560px) { .pin { min-height: 30px; padding: 0 8px; font-size: 0.72rem; } .door { min-height: 36px; padding: 0 11px; font-size: 0.78rem; } }

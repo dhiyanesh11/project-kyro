@@ -1,0 +1,45 @@
+/* The ticket and, right after booking, the slot it comes out of. */
+.machine { width: 100%; perspective: 1400px; }
+.feed { padding: 0 0 26px; }
+.card { position: relative; aspect-ratio: 860 / 1330; opacity: 0; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out, opacity 0.2s; filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.42)); }
+.ready .card { opacity: 1; }
+.card canvas { display: block; width: 100%; height: 100%; }
+/* Light sliding over the varnish as the pass tilts. */
+.foil { position: absolute; inset: 0 0.4%; border-radius: 3.5%; opacity: var(--lit, 0); transition: opacity 0.3s; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(112deg, transparent calc(var(--shine, 50%) - 24%), #fff calc(var(--shine, 50%) - 4%), #fff var(--shine, 50%), transparent calc(var(--shine, 50%) + 20%)); }
+
+.print .slot { position: relative; z-index: 2; height: 18px; margin: 0 -10px; border-radius: 9px; background: #05090f; box-shadow: inset 0 0 0 3px #3a4a69, 0 6px 14px rgb(0 0 0 / 0.5); }
+.print .feed { margin-top: -9px; overflow: hidden; margin-inline: -24px; padding-inline: 24px; padding-bottom: 46px; }
+.print .card { transform: translateY(-101%); opacity: 1; visibility: hidden; }
+.print.ready .card { visibility: visible; animation: feed 2.6s 0.25s linear both; }
+/* The paper moves in pulls, as it does in a real printer, then drops free. */
+@keyframes feed {
+  0% { transform: translateY(-101%); }
+  16% { transform: translateY(-84%); }
+  21% { transform: translateY(-84%); }
+  38% { transform: translateY(-58%); }
+  43% { transform: translateY(-58%); }
+  62% { transform: translateY(-27%); }
+  67% { transform: translateY(-27%); }
+  88% { transform: translateY(0); animation-timing-function: ease-out; }
+  94% { transform: translateY(1.4%); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { transform: none; transition: none; }
+  .print .card, .print.ready .card { animation: none; transform: none; }
+}
+
+.share p { margin: 10px 0 0; font-size: 0.88rem; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+.sheet { width: min(460px, 100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border: 0; border-radius: var(--radius); background: var(--deck); color: var(--text); overflow: auto; }
+.sheet::backdrop { background: rgb(5 9 17 / 0.8); }
+.sheet p { margin: 0 0 12px; color: var(--text); }
+.sheet img { width: auto; max-height: calc(100dvh - 210px); margin: 0 auto 14px; -webkit-touch-callout: default; user-select: auto; }
+
+.doors { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: clamp(8px, 3vw, 18px); margin: 0; padding: 0; text-align: center; }
+.doors li { display: grid; justify-items: center; align-content: start; min-width: 0; }
+.doors svg { width: 100%; max-width: 92px; height: auto; margin-bottom: 8px; }
+.doors strong { font: 800 1.5rem/1 var(--font-title); color: var(--hull); }
+.doors span { width: 100%; margin-top: 2px; font-size: 0.86rem; line-height: 1.35; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; }
+.doors .free span { color: var(--green); }
+.doors .mine span { color: var(--ice); }

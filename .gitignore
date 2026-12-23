@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.data/
+*.db
+*.db-wal
+*.db-shm
+# Secrets: every env file, whatever its name (infra/api.env too). Only examples are committed.
+*.env
+.env
+.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+dev-secrets.json
+*.log
+.DS_Store
+coverage/
+blender/.work/
+__pycache__/

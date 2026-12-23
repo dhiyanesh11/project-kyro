@@ -1,0 +1,17 @@
+# Streams every SQLite change to Cloudflare R2, usually within a second.
+# Restore: infra/server/restore.sh
+snapshot:
+  interval: 24h
+  retention: 168h # a week of point-in-time restores
+
+dbs:
+  - path: /data/ark.db
+    replica:
+      type: s3
+      bucket: ${R2_BUCKET}
+      path: ark.db
+      endpoint: ${R2_ENDPOINT}
+      region: auto
+      force-path-style: true
+      # Each sync is an R2 write; 10 s stays far inside the free monthly allowance.
+      sync-interval: 10s

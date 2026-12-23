@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.data
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+apps/web/src
+apps/web/public
+infra
+docs
+*.md
+**/*.env
+**/*.pem
+**/*.key

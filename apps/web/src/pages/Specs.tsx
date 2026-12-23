@@ -1,0 +1,69 @@
+import type { CSSProperties } from 'react';
+import { ButtonLink } from '../components/ui';
+import { art } from '../lib/art';
+import { YOUTUBE } from '../lib/site';
+import { FACTS, PARTS, STILLS } from './specsData';
+import s from './Specs.module.css';
+
+export default function Specs() {
+  return (
+    <div className="container">
+      <section className={s.drawing}>
+        <header>
+          <h1>The ship</h1>
+          <p>From the nose down.</p>
+        </header>
+        <div className={s.hull}>
+          <img src={art('/img/hull.webp')} alt="The ARK-100K seen from the front: white hull, gold stripes, two swept wings and five engines" width={982} height={1471} fetchPriority="high" />
+          {PARTS.map((p) => (
+            <i key={p.name} style={{ left: `${p.at[0]}%`, top: `${p.at[1]}%` }} aria-hidden />
+          ))}
+        </div>
+        <ol className={s.parts}>
+          {PARTS.map((p) => (
+            <li key={p.name} style={{ '--y': `${p.at[1]}%`, '--x': p.at[0] } as CSSProperties}>
+              <h2>{p.name}</h2>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={s.facts}>
+        <dl>
+          {FACTS.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={s.go}>
+          <ButtonLink to="/ship">Visit the ship</ButtonLink>
+          <ButtonLink to="/book" variant="ghost">
+            Book your pod
+          </ButtonLink>
+        </div>
+      </section>
+
+      <section className="section">
+        <h2>As seen in the videos</h2>
+        <p>
+          Stills from the story so far.{' '}
+          <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">
+            Watch it on YouTube
+          </a>
+        </p>
+        <ul className={s.stills}>
+          {STILLS.map((r) => (
+            <li key={r.image}>
+              <img src={art(`/img/${r.image}.webp`)} alt="" loading="lazy" width={720} height={1280} />
+              <strong>{r.name}</strong>
+              <span>{r.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

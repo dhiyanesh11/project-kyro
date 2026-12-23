@@ -1,0 +1,44 @@
+/* The ship stands on the right; the headline has the night sky to itself. */
+.hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: min(calc(100dvh - var(--header-h) - 6px), 820px); overflow: hidden; }
+.heroArt { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 72% 60%; }
+.heroInner { padding-block: 24px clamp(96px, 16vh, 150px); }
+.heroInner h1 { max-width: 9ch; font-size: clamp(3.6rem, 8vw, 6.9rem); line-height: 0.86; margin-bottom: 0.24em; }
+.lead { max-width: 32ch; margin-bottom: 24px; color: var(--hull); font-size: 1.12rem; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Lamp posts pass behind the small text: a shade keeps it readable. */
+@media (min-width: 641px) { .hero::after { content: ''; position: absolute; inset: 0 55% 0 0; z-index: -1; background: linear-gradient(90deg, rgb(11 19 34 / 0.6), transparent); } }
+@media (min-width: 641px) and (max-width: 1100px) { .heroArt { object-position: 64% 60%; } .lead { max-width: 24ch; } }
+@media (max-width: 640px) {
+  .hero { align-items: end; min-height: clamp(620px, calc(100svh - var(--header-h) - 6px), 760px); }
+  .heroArt { object-position: 50% 0; }
+  .hero::after { content: ''; position: absolute; inset: 44% 0 0; z-index: -1; background: linear-gradient(transparent, rgb(11 19 34 / 0.86) 34%, var(--night)); }
+  .heroInner { padding-block: 0 24px; }
+  .heroInner h1 { font-size: clamp(3.3rem, 15.5vw, 4.6rem); }
+  .lead { margin-bottom: 18px; font-size: 1.02rem; }
+  .ctas { display: grid; grid-template-columns: 1fr 1fr; }
+  .ctas > * { padding-inline: 8px; }
+}
+
+/* Short screens: small phones and phones on their side still show both buttons. */
+@media (max-width: 640px) and (max-height: 700px) { .hero { min-height: calc(100svh - var(--header-h) - 6px); } .heroInner h1 { font-size: 3.1rem; } .heroInner { padding-bottom: 14px; } }
+@media (min-width: 641px) and (max-height: 480px) { .heroInner { padding-block: 14px 18px; } .heroInner h1 { max-width: 12ch; font-size: 3.3rem; } .lead { max-width: 34ch; margin-bottom: 14px; font-size: 1rem; } }
+
+/* A lit deck between two stretches of night, edged with the hull stripe. */
+.band { background: var(--stripe) top / 100% 6px no-repeat var(--deck); }
+.booking { display: grid; gap: 36px clamp(32px, 7vw, 96px); padding-block: clamp(52px, 8vw, 92px); align-items: center; }
+.booking h2 { max-width: 15ch; }
+.sample { width: min(78%, 330px); aspect-ratio: 860 / 1420; margin-inline: auto; rotate: 2.5deg; }
+@media (min-width: 860px) { .booking { grid-template-columns: 1.25fr 1fr; } }
+
+.steps { list-style: none; counter-reset: step; margin: 26px 0 32px; padding: 0; display: grid; gap: 22px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2.4rem 1fr; gap: 2px 14px; }
+.steps li::before { content: counter(step); grid-row: span 2; font: 800 3.7rem/0.82 var(--font-title); color: var(--gold); }
+.steps strong { font: 700 1.05rem/1.3 var(--font-body); color: var(--hull); }
+.steps span { max-width: 46ch; color: var(--text-dim); font-size: 0.96rem; }
+.recent { margin: 26px 0 0; font-size: 0.94rem; }
+.recent b { color: var(--hull); }
+
+.sealed { display: grid; gap: 0; margin-bottom: clamp(44px, 8vw, 84px); background: #120a10; }
+.sealed img { width: 100%; height: 100%; min-height: 280px; max-height: 520px; object-fit: cover; }
+.sealed > div { align-self: center; padding: clamp(24px, 5vw, 56px); }
+@media (min-width: 760px) { .sealed { grid-template-columns: 1fr 1.1fr; } }

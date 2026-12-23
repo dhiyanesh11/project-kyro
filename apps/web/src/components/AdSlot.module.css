@@ -1,0 +1,8 @@
+/* Fixed height before anything loads, so the page never jumps. */
+.wrap { width: min(100% - 32px, 970px); margin: 28px auto; }
+.label { display: block; margin-bottom: 6px; font-size: 0.75rem; color: var(--text-dim); }
+.box { min-height: 110px; display: grid; background: var(--deck); overflow: hidden; }
+@media (max-width: 760px) { .box { min-height: 250px; } .empty { min-height: 110px; } }
+.placeholder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 20px clamp(16px, 4vw, 32px); border: 1px dashed #5b6c8c; font-size: 0.9rem; color: var(--text-dim); }
+.placeholder strong { font: 800 1.7rem/1 var(--font-title); color: var(--hull); }
+.placeholder a { color: var(--ice); }

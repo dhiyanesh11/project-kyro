@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { build, type Plugin, type ResolvedConfig } from 'vite';
-import { NOT_FOUND, PAGES, type PageInfo } from '../src/lib/pages';
+import { NOT_FOUND, OPENED, PAGES, type PageInfo, parentOf } from '../src/lib/pages';
 import { adsWorker, cspFor, headersFile } from './headers';
 
 export interface SiteOptions {
@@ -16,6 +16,8 @@ export interface SiteOptions {
   /** Ad boxes are in use: needs the publisher id and at least one slot. */
   ads: boolean;
   artVersion: string;
+  /** Google Search Console's code for "this site is mine", or ''. */
+  searchCode: string;
   /** Vercel reads its rules from vercel.json; Cloudflare Pages reads files in the build. */
   host: 'cloudflare' | 'vercel';
 }
@@ -36,6 +38,24 @@ export function hashArt(...dirs: string[]): string {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+const MAKER = { '@type': 'Organization', name: 'storiesbykyro', sameAs: ['https://www.youtube.com/@storiesbykyro', 'https://www.instagram.com/storiesbykyro/'] };
+
+/** The page once more, for search engines: what it is, who made it, when it changed and where it sits on the site. */
+function describe(p: PageInfo, o: SiteOptions, url: string, image: string): object[] {
+  const org = { ...MAKER, '@id': `${o.siteUrl}/#maker`, url: `${o.siteUrl}/about`, logo: `${o.siteUrl}/icon-512.png` };
+  if (p.path === '/') {
+    return [org, { '@type': 'WebSite', '@id': `${o.siteUrl}/#site`, url: `${o.siteUrl}/`, name: 'ARK-100K', alternateName: ['ARK 100K', 'ark100k.space'], description: p.description, inLanguage: 'en', publisher: { '@id': org['@id'] } }];
+  }
+  const short = (title: string) => title.replace(/ \| ARK-100K$/, '');
+  const up = parentOf(p.path);
+  const trail = [{ name: 'ARK-100K', url: `${o.siteUrl}/` }, ...(up ? [{ name: up.name, url: `${o.siteUrl}${up.to}` }] : []), { name: short(p.title), url }];
+  const out: object[] = [{ '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: t.url })) }];
+  if (p.article) {
+    out.push({ '@type': 'Article', headline: short(p.title), description: p.description, image: [image], datePublished: OPENED, dateModified: p.updated ?? OPENED, inLanguage: 'en', mainEntityOfPage: url, author: org, publisher: org, isPartOf: { '@id': `${o.siteUrl}/#site` } });
+  }
+  return out;
+}
+
 function head(p: PageInfo, o: SiteOptions): string {
   const image = `${o.siteUrl}${p.image ?? '/img/og.jpg'}?v=${o.artVersion}`;
   const url = `${o.siteUrl}${p.path}`;
@@ -44,7 +64,8 @@ function head(p: PageInfo, o: SiteOptions): string {
     `<meta name="description" content="${esc(p.description)}" />`,
     o.adClient && `<meta name="google-adsense-account" content="${esc(o.adClient)}" />`,
     p.private || p.tool ? '<meta name="robots" content="noindex" />' : o.siteUrl && `<link rel="canonical" href="${esc(url)}" />`,
-    '<meta property="og:type" content="website" />',
+    p.path === '/' && o.searchCode && `<meta name="google-site-verification" content="${esc(o.searchCode)}" />`,
+    `<meta property="og:type" content="${p.article ? 'article' : 'website'}" />`,
     '<meta property="og:site_name" content="ARK-100K" />',
     `<meta property="og:title" content="${esc(p.title)}" />`,
     `<meta property="og:description" content="${esc(p.description)}" />`,
@@ -61,6 +82,8 @@ function head(p: PageInfo, o: SiteOptions): string {
       `<link rel="preload" as="image" href="/ship/hero_tall.webp?v=${o.artVersion}" media="(max-width: 640px)" fetchpriority="high" />`,
     );
   }
+  // "<" is written as a code, so that no text can ever close the script tag.
+  if (o.siteUrl && !p.private && !p.tool) lines.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': describe(p, o, url, image) }).replace(/</g, '\\u003c')}</script>`);
   return lines.filter(Boolean).join('\n    ');
 }
 
@@ -123,7 +146,7 @@ export function site(options: SiteOptions): Plugin {
 
       const open = PAGES.filter((p) => !p.private && !p.tool);
       if (options.siteUrl) {
-        write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((p) => `  <url><loc>${options.siteUrl}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+        write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((p) => `  <url><loc>${options.siteUrl}${p.path}</loc><lastmod>${p.updated ?? OPENED}</lastmod></url>`).join('\n')}\n</urlset>\n`);
       }
       write('robots.txt', `User-agent: *\nAllow: /\n${options.siteUrl ? `\nSitemap: ${options.siteUrl}/sitemap.xml\n` : ''}`);
 

@@ -78,7 +78,7 @@ export default function Specs() {
         <ul className={s.stills}>
           {STILLS.map((r) => (
             <li key={r.image}>
-              <img src={art(`/img/${r.image}.webp`)} alt="" loading="lazy" width={720} height={1280} />
+              <img src={art(`/img/${r.image}.webp`)} alt={`${r.name}, a still from the ARK-100K videos`} loading="lazy" width={720} height={1280} />
               <strong>{r.name}</strong>
               <span>{r.text}</span>
             </li>

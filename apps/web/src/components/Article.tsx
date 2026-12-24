@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { Section, Written } from '../content/types';
+import { longDate, OPENED, pageInfo, parentOf } from '../lib/pages';
 import p from '../pages/Page.module.css';
 import s from './Article.module.css';
 
@@ -74,13 +75,27 @@ export const Reading = ({ of }: { of: readonly Section[] }) => (
 );
 
 /** A written page: title, a lead, a few short sections. */
-export function Article({ id, title, kicker, written, picture, children }: { id?: string; title: string; kicker?: string; written: Written; picture?: ReactNode; children?: ReactNode }) {
+export function Article({ id, title, written, picture, children }: { id?: string; title: string; written: Written; picture?: ReactNode; children?: ReactNode }) {
+  const { pathname } = useLocation();
+  const info = pageInfo(pathname);
+  const up = parentOf(info.path);
+  const day = info.updated ?? OPENED;
   return (
     <article id={id} className={`container ${s.article} ${picture ? s.pictured : ''}`}>
       <header>
-        {kicker && <p className={s.kicker}>{kicker}</p>}
+        {up && (
+          <p className={s.kicker}>
+            <Link to={up.to}>{up.name}</Link>
+          </p>
+        )}
         <h1>{title}</h1>
         <p className={s.lead}>{written.lead}</p>
+        {info.article && (
+          <p className={s.byline}>
+            By{' '}
+            <Link to="/about">@storiesbykyro</Link>, last changed <time dateTime={day}>{longDate(day)}</time>
+          </p>
+        )}
       </header>
       {picture && <div className={s.picture}>{picture}</div>}
       <div className={s.body}>

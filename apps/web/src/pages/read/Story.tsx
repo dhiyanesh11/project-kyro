@@ -66,7 +66,7 @@ export default function Story() {
   if (!e || !text) return <NotFound />;
   return (
     <>
-      <Article title={e.title} kicker={`Part ${e.day}, day ${e.day}`} written={text} picture={<img src={pictureOf(e)} alt="" width={720} height={1280} />}>
+      <Article title={e.title} written={text} picture={<img src={pictureOf(e)} alt={`A scene from part ${e.day} of the ARK-100K story`} width={720} height={1280} />}>
         <div className={a.actions}>
           <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">
             Watch it on YouTube

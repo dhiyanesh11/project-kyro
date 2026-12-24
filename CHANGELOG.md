@@ -1,5 +1,15 @@
 # Changes
 
+## 24 December 2026, search engines
+
+- **Titles and descriptions** say what people search for, such as "How long would it take to get to Kepler-452b?".
+- **Structured data** on every public page: what the site is, who makes it, where a page sits, and for written pages the picture and dates.
+- **Written pages** show who made them, when they last changed, and a link back up. Change `updated` in `lib/pages.ts` when you change a text. The sitemap uses the same date.
+- **Home** links to the six science pages.
+- **Link previews:** jobs, episodes, science pages and Pod 069 have a picture of their own.
+- Cloudflare's own `pages.dev` copies stay out of search results.
+- `VITE_GOOGLE_SEARCH_CODE` adds Google Search Console's ownership tag.
+
 ## 24 December 2026, ready for AdSense
 
 - **Six science pages** under `/science`: sleeping for years, the distance, gravity, food, air and water, and how many people a colony needs. Each lists its sources and says what the story made up. They are in the menu and linked from the story, the rooms and the jobs.

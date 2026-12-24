@@ -4,6 +4,7 @@ import { compartment, thumbUrl } from '../../compartments';
 import { Article, Onward } from '../../components/Article';
 import a from '../../components/Article.module.css';
 import { ButtonLink } from '../../components/ui';
+import { JOB_ROOM } from '../../content/jobRooms';
 import { JOB_TEXT } from '../../content/jobs';
 import { useAuth } from '../../lib/auth';
 import { posterSmallUrl, posterUrl } from '../../pass/theme';
@@ -17,11 +18,11 @@ export default function Job() {
   const job = DEPARTMENTS[at];
   const text = job && JOB_TEXT[job.slug];
   if (!job || !text) return <NotFound />;
-  const room = compartment(text.room ?? undefined);
+  const room = compartment(JOB_ROOM[job.slug]);
   const others = [1, 2].map((n) => DEPARTMENTS[(at + n) % DEPARTMENTS.length]!);
   return (
     <>
-      <Article title={job.name} kicker="Jobs on board" written={text} picture={<img src={posterUrl(job.slug)} alt="" width={960} height={1200} />}>
+      <Article title={job.name} written={text} picture={<img src={posterUrl(job.slug)} alt={`${job.name} on the ARK-100K, with a crew member at work`} width={960} height={1200} />}>
         <h2>What you get here</h2>
         <p>Your job is printed on your boarding pass, in its own colour, and the crew page counts you with everyone else who chose it. You pick it when you book, and it stays yours.</p>
         <div className={a.actions}>

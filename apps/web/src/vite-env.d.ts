@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_CONTACT_EMAIL?: string;
   readonly VITE_OPERATOR_NAME?: string;
   readonly VITE_TURNSTILE_SITE_KEY?: string;
+  readonly VITE_GOOGLE_SEARCH_CODE?: string;
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_SLOT_HOME_TOP?: string;
   readonly VITE_ADSENSE_SLOT_HOME_BOTTOM?: string;

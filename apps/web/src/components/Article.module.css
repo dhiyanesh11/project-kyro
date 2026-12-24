@@ -2,6 +2,10 @@
 .article { padding-block: clamp(40px, 7vw, 76px) 20px; scroll-margin-top: 0; }
 .article header { max-width: 760px; }
 .kicker { margin: 0 0 10px; color: var(--gold); font-weight: 700; }
+.kicker a { display: inline-block; padding: 6px 0; color: inherit; text-decoration: none; }
+.kicker a:hover { text-decoration: underline; }
+.byline { margin: 14px 0 0; font-size: 0.92rem; }
+.byline a { color: inherit; }
 .lead { max-width: 56ch; color: var(--hull); font-size: 1.16rem; }
 .body { max-width: 760px; }
 .body h2 { margin-top: 1.5em; font-size: clamp(1.8rem, 4vw, 2.3rem); }

@@ -29,6 +29,7 @@ export default defineConfig(({ command, mode }) => {
     apiUrl: env.VITE_API_URL ?? '',
     adClient: env.VITE_ADSENSE_CLIENT ?? '',
     ads: !!env.VITE_ADSENSE_CLIENT && !!(env.VITE_ADSENSE_SLOT_HOME_TOP || env.VITE_ADSENSE_SLOT_HOME_BOTTOM),
+    searchCode: env.VITE_GOOGLE_SEARCH_CODE ?? '',
     artVersion,
     host: onVercel ? 'vercel' : 'cloudflare',
   };

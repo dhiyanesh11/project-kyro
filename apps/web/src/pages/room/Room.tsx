@@ -4,7 +4,7 @@ import { DEPARTMENTS } from '@ark/shared';
 import { compartment, COMPARTMENTS, thumbUrl } from '../../compartments';
 import type { Compartment } from '../../compartments/types';
 import { Article, Onward } from '../../components/Article';
-import { JOB_TEXT } from '../../content/jobs';
+import { JOB_ROOM } from '../../content/jobRooms';
 import { ROOM_TEXT } from '../../content/rooms';
 import { Footer } from '../../components/layout/Layout';
 import { useMounted } from '../../lib/useMounted';
@@ -20,7 +20,7 @@ function RoomPage({ room }: { room: Compartment }) {
   const text = ROOM_TEXT[room.slug]!;
   const at = COMPARTMENTS.indexOf(room);
   const near = [COMPARTMENTS[at - 1], COMPARTMENTS[at + 1]].filter((c) => c !== undefined);
-  const jobs = DEPARTMENTS.filter((d) => JOB_TEXT[d.slug]?.room === room.slug);
+  const jobs = DEPARTMENTS.filter((d) => JOB_ROOM[d.slug] === room.slug);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -29,7 +29,7 @@ function RoomPage({ room }: { room: Compartment }) {
     return () => io.disconnect();
   }, [room]);
 
-  const still = <img src={thumbUrl(room.slug)} alt="" width={640} height={360} />;
+  const still = <img src={thumbUrl(room.slug)} alt={`${room.title} of the ARK-100K. ${room.subtitle}`} width={640} height={360} />;
   return (
     <>
       <main className={s.page}>

@@ -1,9 +1,8 @@
 import type { Written } from './types';
 
 /** One written page for each job. Keys match the departments. `room` is the walkable room where it happens. */
-export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
+export const JOB_TEXT: Record<string, Written> = {
   cockpit: {
-    room: 'bridge',
     lead: 'You fly the ship. For most of the trip that means watching nine screens and being the calmest person in the room.',
     sections: [
       {
@@ -46,7 +45,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   medbay: {
-    room: 'medbay',
     lead: 'You are there when people wake up. Some of them will be fine. Your job is to know which ones.',
     sections: [
       {
@@ -87,7 +85,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   garden: {
-    room: 'garden',
     lead: 'You grow what the crew eats. It’s the slowest job on the ship, and the one people miss first when it goes wrong.',
     sections: [
       {
@@ -129,7 +126,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   engineering: {
-    room: 'engine',
     lead: 'You keep the reactor calm and the lights on. If you do it well, nobody on board ever thinks about you.',
     sections: [
       {
@@ -170,7 +166,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   library: {
-    room: 'lab_library',
     lead: 'You look after everything we wrote down. For a while there was exactly one of you.',
     sections: [
       {
@@ -212,7 +207,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   observation: {
-    room: 'observation',
     lead: 'You watch the sky and you help other people see it. It’s the best view on the ship, and you have to share it.',
     sections: [
       {
@@ -254,7 +248,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   kitchen: {
-    room: 'galley',
     lead: 'You cook for everyone who is awake. A crew forgives almost anything except a bad breakfast.',
     sections: [
       {
@@ -296,7 +289,6 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
     ],
   },
   academy: {
-    room: 'storage',
     lead: 'Everyone else gets us there. You are the reason we’re still alive a month later.',
     sections: [
       {

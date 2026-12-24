@@ -5,7 +5,7 @@ import { TOPICS } from '../../content/science';
 import { TOPIC_TEXT } from '../../content/scienceText';
 import { NotFound } from '../Legal';
 
-const links = TOPICS.map((t) => ({ to: `/science/${t.slug}`, name: t.title, note: t.summary, picture: thumbUrl(t.room) }));
+export const SCIENCE_LINKS = TOPICS.map((t) => ({ to: `/science/${t.slug}`, name: t.title, note: t.summary, picture: thumbUrl(t.room) }));
 const KEPLER = { to: '/kepler-452b', name: 'Kepler-452b, the real planet', note: 'How it was found, and why some astronomers aren’t sure it exists', picture: thumbUrl('observation') };
 
 /** /science: what is real and what isn't. */
@@ -28,7 +28,7 @@ export function ScienceIndex() {
           ],
         }}
       />
-      <Onward title="Pick a question" links={[...links, KEPLER]} />
+      <Onward title="Pick a question" links={[...SCIENCE_LINKS, KEPLER]} />
     </>
   );
 }
@@ -41,10 +41,10 @@ export default function Science() {
   const text = topic && TOPIC_TEXT[topic.slug];
   if (!topic || !text) return <NotFound />;
   const room = compartment(topic.room);
-  const next = [1, 2].map((n) => links[(at + n) % links.length]!);
+  const next = [1, 2].map((n) => SCIENCE_LINKS[(at + n) % SCIENCE_LINKS.length]!);
   return (
     <>
-      <Article title={topic.title} kicker="The real science" written={text} />
+      <Article title={topic.title} written={text} />
       <Onward title="Read on" links={[...next, KEPLER, ...(room ? [{ to: `/ship/rooms/${room.slug}`, name: room.title, note: room.subtitle, picture: thumbUrl(room.slug) }] : [])]} />
     </>
   );

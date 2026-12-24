@@ -48,6 +48,13 @@ export function headersFile(o: SiteOptions): string {
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
 
+# Cloudflare's own copies of the site must not compete with the real address in search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
 ${['/assets/*', ...art].map((p) => `${p}\n  Cache-Control: ${MONTHS}`).join('\n\n')}
 `;
 }

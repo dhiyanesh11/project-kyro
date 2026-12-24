@@ -1,12 +1,15 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { formatPod } from '@ark/shared';
+import { Onward } from '../components/Article';
 import { AdSlot } from '../components/AdSlot';
 import { Cutaway } from '../components/Cutaway';
 import { JobGrid } from '../components/ShipInfo';
 import { WhenNear } from '../components/WhenNear';
 import { ButtonLink } from '../components/ui';
 import { EPISODES } from '../content/episodes';
+import { TOPICS } from '../content/science';
+import { thumbUrl } from '../compartments';
 import { art } from '../lib/art';
 import { useAuth } from '../lib/auth';
 import { AD_SLOTS } from '../lib/site';
@@ -133,6 +136,8 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      <Onward title="Could any of this really work?" links={TOPICS.map((t) => ({ to: `/science/${t.slug}`, name: t.title, note: t.summary, picture: thumbUrl(t.room) }))} />
 
       <AdSlot slot={AD_SLOTS.homeBottom} place="bottom" />
     </>

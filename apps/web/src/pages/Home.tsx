@@ -58,7 +58,7 @@ export default function Home() {
             <ol className={s.steps}>
               <li>
                 <strong>Pick a pod</strong>
-                <span>Tap a seat on the ship, or let us choose. We hold it for ten minutes.</span>
+                <span>Type any number from 1 to 100,000, or let us choose. We hold it for ten minutes.</span>
               </li>
               <li>
                 <strong>Pick a job</strong>

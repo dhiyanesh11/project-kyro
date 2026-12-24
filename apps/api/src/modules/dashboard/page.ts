@@ -217,9 +217,18 @@ const SCRIPT = String.raw`
     });
     $('days-table').replaceChildren.apply($('days-table'), rows);
   }
-  function drawJobs(jobs) {
-    var max = Math.max.apply(null, jobs.map(function (j) { return j.n; }).concat(1));
-    $('jobs').replaceChildren.apply($('jobs'), jobs.map(function (j) {
+  var regions = new Intl.DisplayNames(['en'], { type: 'region' });
+  function countryName(code) { try { return code ? regions.of(code) : 'Not known yet'; } catch (e) { return code; } }
+  // The ten biggest, then the rest together.
+  function topCountries(list) {
+    var known = list.filter(function (c) { return c.code; }), rest = known.slice(10);
+    return known.slice(0, 10).map(function (c) { return { name: countryName(c.code), n: c.n }; })
+      .concat(rest.length ? [{ name: 'Other countries (' + rest.length + ')', n: rest.reduce(function (sum, c) { return sum + c.n; }, 0) }] : [])
+      .concat(list.filter(function (c) { return !c.code; }).map(function (c) { return { name: countryName(null), n: c.n }; }));
+  }
+  function drawBars(id, rows) {
+    var max = Math.max.apply(null, rows.map(function (j) { return j.n; }).concat(1));
+    $(id).replaceChildren.apply($(id), rows.map(function (j) {
       var row = el('div', 'job'), right = el('div'), b = el('i');
       b.style.width = 'calc((100% - 4em) * ' + j.n / max + ')';
       right.append(b, el('span', '', num.format(j.n)));
@@ -242,7 +251,8 @@ const SCRIPT = String.raw`
         return tile(m.second ? 'Emails, spare sender' : 'Emails today', num.format(m.sent), 'of ' + num.format(m.limit) + ', resets at ' + reset);
       }));
       $('tiles').replaceChildren.apply($('tiles'), tiles);
-      drawDays(d.days); drawJobs(d.jobs);
+      drawDays(d.days); drawBars('jobs', d.jobs); drawBars('countries', topCountries(d.countries));
+      $('no-countries').hidden = d.countriesOn;
       if (d.level === 'owner' && $('owner').hidden) { $('owner').hidden = false; loadPeople(); }
       $('all').hidden = false; $('wait').hidden = true;
     });
@@ -259,7 +269,7 @@ const SCRIPT = String.raw`
         if (p.teen) name.append(el('span', 'mark', '13 to 17'));
         if (p.confirmed && p.pod && !p.shown) name.append(el('span', 'mark', 'name hidden on the ship'));
         if (!p.confirmed) name.append(el('span', 'mark', 'code not entered'));
-        tr.append(name, cell(p.pod ? num.format(p.pod) : 'None', 'Pod'), cell(p.job || 'None', 'Job'), cell(when(p.joined), 'Joined'), cell(p.seen ? ago(p.seen) : 'Never', 'Last seen'));
+        tr.append(name, cell(p.pod ? num.format(p.pod) : 'None', 'Pod'), cell(p.job || 'None', 'Job'), cell(countryName(p.country), 'Country'), cell(when(p.joined), 'Joined'), cell(p.seen ? ago(p.seen) : 'Never', 'Last seen'));
         return tr;
       });
       $('list').replaceChildren.apply($('list'), rows);
@@ -361,12 +371,18 @@ export function dashboardPage(nonce: string, site: string): string {
       <h2 id="h-jobs">Passengers by job</h2>
       <div id="jobs"></div>
     </section>
+    <section aria-labelledby="h-countries">
+      <h2 id="h-countries">Passengers by country</h2>
+      <p class="dim">Where they last opened the site while logged in. A VPN shows its own country.</p>
+      <p class="bad" id="no-countries" hidden>Cloudflare isn’t sending countries. In Cloudflare, open the site, then Network, and switch on IP Geolocation.</p>
+      <div id="countries"></div>
+    </section>
     <section aria-labelledby="h-list">
       <div class="top">
         <div><h2 id="h-list">Passenger list</h2><p class="dim">Newest first. Names are usernames on the site.</p></div>
         <label>Search by username or pod number<input id="q" type="search" autocomplete="off" maxlength="40"></label>
       </div>
-      <table class="list" id="list-table"><thead><tr><th scope="col">Username</th><th scope="col">Pod</th><th scope="col">Job</th><th scope="col">Joined</th><th scope="col">Last seen</th></tr></thead><tbody id="list"></tbody></table>
+      <table class="list" id="list-table"><thead><tr><th scope="col">Username</th><th scope="col">Pod</th><th scope="col">Job</th><th scope="col">Country</th><th scope="col">Joined</th><th scope="col">Last seen</th></tr></thead><tbody id="list"></tbody></table>
       <div class="pager"><span class="dim" id="range"></span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
       <p id="list-said" class="said" role="status"></p>
     </section>

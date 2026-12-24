@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BESIDE_069_VISUAL, HOLD_MINUTES, LORE_PODS, type HoldInfo, type MeUser, type MyPod, POD069_VISUAL, type Spot, TOTAL_PODS, formatPod, visualIndexOf } from '@ark/shared';
+import { BESIDE_069_VISUAL, HOLD_MINUTES, LORE_PODS, type HoldInfo, type MeUser, type MyPod, POD069_VISUAL, TOTAL_PODS, formatPod, visualIndexOf } from '@ark/shared';
 import { View3D } from '../../components/View3D';
 import { art } from '../../lib/art';
 import { Loader, TopBar } from '../../components/Stage';
 import { Alert, Button, ButtonLink } from '../../components/ui';
-import { api, errorMessage, HttpError } from '../../lib/api';
+import { api, errorMessage, fieldErrors, HttpError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { enginesOn } from '../../lib/engines';
 import { useShipStatus } from '../../lib/useShipStatus';
@@ -18,16 +18,14 @@ import s from './Book.module.css';
 import { PodDoor } from '../../pass/PodRow';
 import { tintOf } from '../../pass/theme';
 import { BookingForm, type FormStep } from './BookingForm';
-import { SpotIcon } from './SpotIcon';
+import { isFree, podFor } from './findPod';
+import { type Choice, NumberPicker } from './NumberPicker';
 import { SeatPicker } from './SeatPicker';
 
-const Experience = lazy(() => import('../../three/Experience'));
+/** Booked pods never come loose, so nothing has to be known about them to make a first guess. */
+const NONE: ReadonlyMap<number, unknown> = new Map();
 
-const SPOTS: { spot: Exclude<Spot, 'surprise'>; title: string }[] = [
-  { spot: 'window', title: 'By a window' },
-  { spot: 'engine', title: 'By the engines' },
-  { spot: 'beside069', title: 'Near Pod 069' },
-];
+const Experience = lazy(() => import('../../three/Experience'));
 
 /** 069 has a light of its own but nothing to book: a tap on it opens the pods beside it. */
 const sectionOf = (visual: number) => (visual === POD069_VISUAL ? BESIDE_069_VISUAL : visual);
@@ -95,6 +93,9 @@ export default function BookStage() {
   const [hold, setHold] = useState<HoldInfo | null>(null);
   // A link to one exact pod (a friend's pass, "beside 069") offers that pod before anything else.
   const [offer, setOffer] = useState<number | null>(linkedOk && !(linked in LORE_PODS) ? linked : null);
+  const [choice, setChoice] = useState<Choice>(() => ({ text: String(podFor('surprise', NONE)), from: 'start' }));
+  /** The section of the ship that lights up for the number in the box. */
+  const [look, setLook] = useState<number | null>(null);
   const [boardedHere, setBoardedHere] = useState(false);
   const [step, setStep] = useState<FormStep>('job');
   const [busy, setBusy] = useState(false);
@@ -142,15 +143,32 @@ export default function BookStage() {
     panel.current?.scrollTo({ top: 0 });
   }, [hold?.number, visual, step]);
 
-  const take = async (body: { number: number } | { spot: Spot }) => {
+  // Somebody booked the pod we suggested: suggest another. A typed number stays, and the box says what's wrong.
+  useEffect(() => {
+    if (choice.from === 'typed' || isFree(Number(choice.text), pods.claimed)) return;
+    const pod = podFor(choice.from === 'start' ? 'surprise' : choice.from, pods.claimed);
+    if (pod) setChoice({ text: String(pod), from: choice.from });
+  }, [pods.claimed, choice]);
+
+  // Turn the ship to the chosen pod, once the typing stops.
+  useEffect(() => {
+    const n = Number(choice.text);
+    const t = setTimeout(() => setLook(choice.from !== 'start' && isFree(n, pods.claimed) ? visualIndexOf(n) : null), 400);
+    return () => clearTimeout(t);
+  }, [choice, pods.claimed]);
+
+  const take = async (number: number) => {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.post<{ hold: HoldInfo }>('/pods/hold', body);
+      const res = await api.post<{ hold: HoldInfo }>('/pods/hold', { number });
       setHold(res.hold);
       setVisual(visualIndexOf(res.hold.number));
     } catch (err) {
       setError(errorMessage(err));
+      const closest = fieldErrors(err).closest;
+      if (closest) setChoice({ text: closest, from: 'typed' });
+      if (offer) setVisual(null);
       // Booked in another tab in the meantime: show that pod.
       if (err instanceof HttpError && err.body.error === 'already_claimed') await reload();
     } finally {
@@ -161,6 +179,7 @@ export default function BookStage() {
 
   const release = async () => {
     await api.del('/pods/hold').catch(() => undefined);
+    if (hold) setChoice({ text: String(hold.number), from: 'typed' });
     setHold(null);
     setStep('job');
     setVisual(null);
@@ -191,7 +210,7 @@ export default function BookStage() {
               enginesOn={enginesOn(status)}
               pods={pods}
               myVisual={mine ? visualIndexOf(mine.number) : null}
-              selected={mine ? visualIndexOf(mine.number) : visual}
+              selected={mine ? visualIndexOf(mine.number) : (visual ?? (hold || offer || asking ? null : look))}
               onSelect={
                 hold || mine || asking || loading
                   ? undefined
@@ -250,7 +269,7 @@ export default function BookStage() {
               <h2>Pod {formatPod(offer)}</h2>
               <p>Deck {podGrid().deckOf[visualIndexOf(offer)]! + 1}. We hold it for {HOLD_MINUTES} minutes while you board.</p>
             </div>
-            <Button wide disabled={busy} onClick={() => take({ number: offer })}>
+            <Button wide disabled={busy} onClick={() => take(offer)}>
               {busy ? 'One moment' : 'Take this pod'}
             </Button>
             <button
@@ -264,21 +283,20 @@ export default function BookStage() {
             </button>
           </div>
         ) : visual === null ? (
-          <>
-            <h2>Where do you want to sleep?</h2>
-            <Button wide disabled={busy} onClick={() => take({ spot: 'surprise' })}>
-              {busy ? 'One moment' : 'Pick a pod for me'}
-            </Button>
-            <div className={s.spots}>
-              {SPOTS.map((x) => (
-                <button key={x.spot} disabled={busy} onClick={() => take({ spot: x.spot })}>
-                  <SpotIcon spot={x.spot} />
-                  {x.title}
-                </button>
-              ))}
-            </div>
+          <NumberPicker
+            choice={choice}
+            onChoice={(c) => {
+              setError(null);
+              setChoice(c);
+              // The places are below the number: on a small phone it has scrolled away by now.
+              if (c.from !== 'typed') panel.current?.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+            }}
+            pods={pods}
+            busy={busy}
+            onTake={take}
+          >
             <p className={s.note}>
-              Or tap the ship to choose the exact seat.
+              Or tap the ship and point at a seat.
               {!user && (
                 <>
                   {' '}
@@ -289,13 +307,13 @@ export default function BookStage() {
                 </>
               )}
             </p>
-          </>
+          </NumberPicker>
         ) : (
           <>
             <h2>Choose your seat</h2>
-            <SeatPicker visual={visual} busy={busy} onVisual={setVisual} onPick={(n) => take({ number: n })} />
+            <SeatPicker visual={visual} busy={busy} onVisual={setVisual} onPick={take} />
             <button className={s.back} onClick={() => setVisual(null)}>
-              Pick one for me instead
+              Choose by number instead
             </button>
           </>
         )}

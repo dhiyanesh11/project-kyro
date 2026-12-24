@@ -46,7 +46,7 @@ describe('seat holds (stadium-style)', () => {
     const b = new Browser(t.app);
     const clash = await b.request('POST', '/api/v1/pods/hold', { number: 1200 });
     expect(clash.json().error).toBe('pod_taken');
-    expect(clash.json().fields.number).toMatch(/Nearest free pod: 1201|Nearest free pod: 1199/);
+    expect(clash.json()).toMatchObject({ message: 'Someone else has pod 1,200. The closest free one is 1,201.', fields: { closest: '1201' } });
 
     // seat map shows 1200 as held for b, but as "your hold" for a
     const v = visualIndexOf(1200);

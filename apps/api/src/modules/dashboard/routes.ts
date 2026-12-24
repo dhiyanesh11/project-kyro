@@ -65,7 +65,8 @@ export async function dashboardRoutes(app: FastifyInstance, { ctx, cookies }: { 
   app.get('/numbers', { config, preHandler: members }, async (req, reply) => {
     const { tz } = parse(z.object({ tz: z.coerce.number().int().min(-840).max(840).default(330) }), req.query);
     reply.header('cache-control', 'no-store');
-    return { ...overview(ctx, tz), level: await levelOf(req) };
+    // Without this header Cloudflare isn't sending countries at all, and the page says how to switch it on.
+    return { ...overview(ctx, tz), level: await levelOf(req), countriesOn: !ctx.config.trustCloudflare || 'cf-ipcountry' in req.headers };
   });
 
   app.get('/passengers', { config, preHandler: members }, async (req, reply) => {

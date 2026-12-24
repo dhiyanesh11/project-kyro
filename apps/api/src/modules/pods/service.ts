@@ -11,6 +11,7 @@ import {
   TOTAL_PODS,
   VISUAL_PODS,
   VISUAL_TAG,
+  formatPod,
   podRangeOfVisual,
 } from '@ark/shared';
 import layout from '@ark/shared/podLayout';
@@ -31,8 +32,6 @@ const HOLD_MS = HOLD_MINUTES * 60_000;
 const BOOKING_HOLD_MS = 15 * 60_000;
 /** One browser holds one seat; this only stops scripts, and leaves room for phones that share a carrier address. */
 const MAX_HOLDS_PER_IP = 60;
-const SEARCH_RADIUS = 2_000;
-const RANDOM_TRIES = 64;
 
 interface HoldRow {
   number: number;
@@ -51,8 +50,14 @@ export interface Who {
 
 const alreadyAboard = () => new AppError(409, 'already_claimed', 'You already have a pod. It’s one pod per passenger, and it can’t be changed.');
 
-const taken = (msg = 'Someone just took that pod. Pick another one.', suggestion?: number | null) =>
-  new AppError(409, 'pod_taken', msg, suggestion ? { number: `Nearest free pod: ${suggestion}` } : undefined);
+/** `closest` goes along as a field, so that the page can offer it with one tap. */
+const taken = (n: number, closest: number | null) =>
+  new AppError(
+    409,
+    'pod_taken',
+    n in LORE_PODS ? `Pod ${formatPod(n)}? Already taken. Of course.` : `Someone else has pod ${formatPod(n)}.${closest ? ` The closest free one is ${formatPod(closest)}.` : ''}`,
+    closest ? { closest: String(closest) } : undefined,
+  );
 
 /**
  * Seats work like stadium tickets: tap → a short hold for this browser → book.
@@ -83,7 +88,7 @@ export class PodService {
           WHERE d.token_hash = ? AND d.trusted_at IS NOT NULL AND d.revoked_at IS NULL LIMIT 1`,
       ).pluck(),
       attach: db.prepare('UPDATE pod_holds SET user_id = ?, department = ?, show_public = ?, expires_at = ? WHERE number = ?'),
-      takenInRange: db.prepare('SELECT number FROM pods WHERE number BETWEEN ? AND ? UNION SELECT number FROM pod_holds WHERE number BETWEEN ? AND ?').pluck(),
+      takenInRange: db.prepare('SELECT number FROM pods WHERE number BETWEEN ? AND ? UNION ALL SELECT number FROM pod_holds WHERE number BETWEEN ? AND ?').pluck(),
       podOfUser: db.prepare('SELECT number FROM pods WHERE user_id = ?').pluck(),
       insertPod: db.prepare(
         `INSERT INTO pods (number, user_id, status, department, spot, show_public, claimed_at)
@@ -130,26 +135,36 @@ export class PodService {
         if (p) return { pod: n, state: 'booked', name: p.name };
         return { pod: n, state: this.available(n, nobody) ? 'free' : 'held', name: null };
       });
-    return { pod, deck: deckOf(pod), ...row, nextDoor, freePod: this.nearestFree(pod, nobody) };
+    return { pod, deck: deckOf(pod), ...row, nextDoor, freePod: this.nearestFree(pod) };
   }
 
-  nearestFree(n: number, who: Who): number | null {
-    const lo = Math.max(1, n - SEARCH_RADIUS);
-    const hi = Math.min(TOTAL_PODS, n + SEARCH_RADIUS);
-    const busy = new Set(this.q.takenInRange.all(lo, hi, lo, hi) as number[]);
-    for (let d = 0; d <= SEARCH_RADIUS; d++) {
-      for (const c of d === 0 ? [n] : [n + d, n - d]) {
-        if (c >= lo && c <= hi && !busy.has(c) && !(c in LORE_PODS)) return c;
+  /**
+   * The free pod closest to n, or null when the ship is full. Looks 32 pods to each side first and widens only
+   * if all of those are gone, so it reads a handful of rows until the ship is nearly full.
+   */
+  nearestFree(n: number): number | null {
+    for (let radius = 32, from = 0; ; from = radius + 1, radius *= 8) {
+      const lo = Math.max(1, n - radius);
+      const hi = Math.min(TOTAL_PODS, n + radius);
+      const busy = new Set(this.q.takenInRange.all(lo, hi, lo, hi) as number[]);
+      const free = (c: number) => c >= lo && c <= hi && !busy.has(c) && !(c in LORE_PODS);
+      for (let d = from; d <= radius; d++) {
+        if (free(n + d)) return n + d;
+        if (free(n - d)) return n - d;
       }
+      if (lo === 1 && hi === TOTAL_PODS) return null;
     }
-    return this.available(n, who) ? n : null;
   }
 
-  private randomIn(visuals: readonly number[], who: Who): number | null {
-    for (let i = 0; i < RANDOM_TRIES; i++) {
-      const [a, b] = podRangeOfVisual(visuals[randomInt(0, visuals.length)]!);
-      const n = randomInt(a, b + 1);
-      if (this.available(n, who)) return n;
+  /** A random free pod in one of these sections. Starts anywhere and goes round, so it finds the last one too. */
+  private randomIn(visuals: readonly number[]): number | null {
+    const start = randomInt(0, visuals.length);
+    for (let i = 0; i < visuals.length; i++) {
+      const [lo, hi] = podRangeOfVisual(visuals[(start + i) % visuals.length]!);
+      const busy = new Set(this.q.takenInRange.all(lo, hi, lo, hi) as number[]);
+      const free = [];
+      for (let c = lo; c <= hi; c++) if (!busy.has(c) && !(c in LORE_PODS)) free.push(c);
+      if (free.length) return free[randomInt(0, free.length)]!;
     }
     return null;
   }
@@ -157,17 +172,13 @@ export class PodService {
   private pick(spot: NonNullable<HoldInput['spot']>, who: Who): number | null {
     switch (spot) {
       case 'beside069':
-        return [POD_069 - 1, POD_069 + 1].find((n) => this.available(n, who)) ?? this.nearestFree(POD_069, who);
+        return [POD_069 - 1, POD_069 + 1].find((n) => this.available(n, who)) ?? this.nearestFree(POD_069);
       case 'window':
-        return this.randomIn(WINDOW_VISUALS, who);
+        return this.randomIn(WINDOW_VISUALS);
       case 'engine':
-        return this.randomIn(ENGINE_VISUALS, who);
+        return this.randomIn(ENGINE_VISUALS);
       case 'surprise':
-        for (let i = 0; i < RANDOM_TRIES; i++) {
-          const n = randomInt(1, TOTAL_PODS + 1);
-          if (this.available(n, who)) return n;
-        }
-        return null;
+        return this.nearestFree(randomInt(1, TOTAL_PODS + 1));
     }
   }
 
@@ -197,9 +208,7 @@ export class PodService {
       }
       const n = input.number ?? this.pick(input.spot!, who);
       if (n === null) throw new AppError(409, 'ship_full', 'No free pod there right now. Try another spot.');
-      if (!this.available(n, who)) {
-        throw n in LORE_PODS ? taken(`Pod ${n}? Already taken. Of course.`) : taken(undefined, this.nearestFree(n, who));
-      }
+      if (!this.available(n, who)) throw taken(n, this.nearestFree(n));
       const before = this.q.holdOfDevice.get(who.deviceHash) as HoldRow | undefined;
       this.q.dropDevice.run(who.deviceHash);
       if (who.userId) this.q.dropUser.run(who.userId);
@@ -222,7 +231,7 @@ export class PodService {
   /** Sign-up with a booking: the seat must be held by (or free for) this browser. */
   assertBookable(number: number, who: Who): void {
     this.q.purge.run(Date.now());
-    if (!this.available(number, who)) throw taken(undefined, this.nearestFree(number, who));
+    if (!this.available(number, who)) throw taken(number, this.nearestFree(number));
   }
 
   /** Links this browser's hold to the new (unverified) account until the email code is confirmed. */
@@ -232,10 +241,10 @@ export class PodService {
       this.q.purge.run(now);
       const h = this.q.hold.get(booking.number) as HoldRow | undefined;
       if (!h) {
-        if (!this.available(booking.number, who)) throw taken();
+        if (!this.available(booking.number, who)) throw taken(booking.number, this.nearestFree(booking.number));
         this.q.insertHold.run(booking.number, who.deviceHash, who.ipHash, now + BOOKING_HOLD_MS, now);
       } else if (!this.owns(h, who)) {
-        throw taken();
+        throw taken(booking.number, this.nearestFree(booking.number));
       }
       this.q.attach.run(userId, booking.department, ageBand === 'adult' && booking.showPublic ? 1 : 0, now + BOOKING_HOLD_MS, booking.number);
     })();
@@ -276,7 +285,7 @@ export class PodService {
     const n = this.ctx.db.transaction(() => {
       this.q.purge.run(now);
       if (this.q.podOfUser.get(userId) !== undefined) throw alreadyAboard();
-      if (!this.available(input.number, who)) throw taken(undefined, this.nearestFree(input.number, who));
+      if (!this.available(input.number, who)) throw taken(input.number, this.nearestFree(input.number));
       this.q.insertPod.run(input.number, userId, input.department, ageBand === 'adult' && input.showPublic ? 1 : 0, now);
       this.numberPassenger(userId);
       this.q.dropNumber.run(input.number);

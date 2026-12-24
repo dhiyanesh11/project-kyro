@@ -21,10 +21,9 @@ export async function podRoutes(app: FastifyInstance, { ctx, cookies, pods }: { 
     return user;
   };
 
-  app.get('/availability', { config: { rateLimit: { max: 400, timeWindow: '1 minute' } } }, async (req, reply) => {
+  app.get('/availability', { config: { rateLimit: { max: 400, timeWindow: '1 minute' } } }, async (req) => {
     const { near } = parse(z.object({ near: z.coerce.number().int().min(1).max(TOTAL_PODS) }), req.query);
-    const d = deviceContext(req, reply, cookies, ctx.config);
-    return { requested: near, nearestFree: pods.nearestFree(near, { userId: null, deviceHash: d.deviceHash }) };
+    return { requested: near, nearestFree: pods.nearestFree(near) };
   });
 
   app.get('/hold', async (req, reply) => {

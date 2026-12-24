@@ -56,6 +56,11 @@ export function Privacy() {
               <td data-label="Kept until">You delete your account</td>
             </tr>
             <tr>
+              <th scope="row">The country you open the site from, as Cloudflare reads it from your connection. No city, no exact place</th>
+              <td data-label="Why">To see where our passengers are. It is never shown on the site</td>
+              <td data-label="Kept until">You delete your account</td>
+            </tr>
+            <tr>
               <th scope="row">Your devices: browser type and when it was last used</th>
               <td data-label="Why">So a device you confirmed doesn’t need a code again</td>
               <td data-label="Kept until">You remove the device or your account</td>
@@ -73,7 +78,7 @@ export function Privacy() {
           </tbody>
         </table>
       </div>
-      <p>We don’t ask for your phone number, location, photos or real name.</p>
+      <p>We don’t ask for your phone number, your address, photos or real name, and we never ask your phone where it is.</p>
 
       <h2>Cookies</h2>
       <p>
@@ -101,7 +106,7 @@ export function Privacy() {
 
       <h2>Who helps us run it</h2>
       <ul>
-        <li>Cloudflare delivers the site, checks that visitors are human, stores the backups, and counts page views for us without cookies.</li>
+        <li>Cloudflare delivers the site, tells us which country a visit comes from, checks that visitors are human, stores the backups, and counts page views for us without cookies.</li>
         <li>Amazon Web Services (AWS) hosts our server, in the United States.</li>
         <li>Brevo sends the emails with your codes.</li>
         <li>Have I Been Pwned tells us if a new password has leaked before. It only ever sees the first five characters of a scrambled version.</li>

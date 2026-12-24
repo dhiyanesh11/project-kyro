@@ -13,6 +13,9 @@ import s from './Book.module.css';
 
 export type FormStep = 'job' | 'details' | 'code';
 
+/** Problems with these are written at the field itself. */
+const SHOWN = ['username', 'email', 'password', 'dob', 'acceptTerms'];
+
 /**
  * What it takes to book a held pod, one short screen at a time:
  *  - everyone: a job
@@ -133,7 +136,7 @@ export function BookingForm({ pod, user, job, onBooked, onStep }: { pod: number;
       />
       {f.errors.acceptTerms && <p className={s.error}>{f.errors.acceptTerms}</p>}
       <Turnstile onToken={setToken} />
-      {f.formError && Object.keys(f.errors).length === 0 && <Alert>{f.formError}</Alert>}
+      {f.formError && !SHOWN.some((name) => f.errors[name]) && <Alert>{f.formError}</Alert>}
       <Button type="submit" wide disabled={f.busy}>
         {f.busy ? 'Booking' : 'Send my code'}
       </Button>

@@ -89,7 +89,7 @@ export function exportData(ctx: AppContext, userId: string) {
   );
   return {
     exportedAt: new Date().toISOString(),
-    account: { ...me, email },
+    account: { ...me, email, country: ctx.db.prepare('SELECT country FROM users WHERE id = ?').pluck().get(userId) },
     devices: listDevices(ctx, userId, undefined),
     activity: ctx.db
       .prepare('SELECT action, created_at FROM audit_log WHERE actor_id = ? ORDER BY id DESC LIMIT 200')

@@ -177,4 +177,12 @@ BEGIN
 END;
 `,
   },
+  {
+    version: 7,
+    name: 'country',
+    sql: `
+-- The country a passenger last opened the site from. Only that: no city, no coordinates.
+ALTER TABLE users ADD COLUMN country TEXT CHECK (country IS NULL OR length(country) = 2);
+`,
+  },
 ];

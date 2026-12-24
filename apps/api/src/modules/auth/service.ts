@@ -172,6 +172,7 @@ export class AuthService {
           emailEnc: this.ctx.vault.seal(input.email, id),
           passwordHash,
           ageBand: band,
+          country: meta.country,
           now,
         });
         this.repo.upsertDevice(id, meta.deviceHash, deviceLabel(meta.userAgent), randomUUID(), now);

@@ -41,6 +41,8 @@ export class Browser {
   private jar = new Map<string, string>();
   private csrf = '';
   private static seq = 0;
+  /** Two letters, as Cloudflare would send them. */
+  country?: string;
   readonly ip = `10.0.${Math.floor(Browser.seq / 250)}.${(Browser.seq++ % 250) + 1}`;
   constructor(private readonly app: FastifyInstance, readonly userAgent = 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0') {}
 
@@ -69,7 +71,7 @@ export class Browser {
       method,
       url,
       remoteAddress: this.ip,
-      headers: { origin: ORIGIN, 'x-csrf-token': this.csrf, 'user-agent': this.userAgent },
+      headers: { origin: ORIGIN, 'x-csrf-token': this.csrf, 'user-agent': this.userAgent, ...(this.country && { 'cf-ipcountry': this.country }) },
       cookies: Object.fromEntries(this.jar),
       ...(body !== undefined ? { payload: body as object } : {}),
     });

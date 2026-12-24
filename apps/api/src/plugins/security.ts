@@ -38,6 +38,12 @@ export function clientIp(req: FastifyRequest, config: Pick<AppConfig, 'trustClou
   return typeof from === 'string' && from && from.length <= 45 ? from : req.ip;
 }
 
+/** Two letters, like IN. Cloudflare works it out from the connection (its "IP Geolocation" setting). XX and T1 mean it can't tell. */
+export function countryOf(req: FastifyRequest, config: Pick<AppConfig, 'trustCloudflare'>): string | null {
+  const code = config.trustCloudflare ? req.headers['cf-ipcountry'] : undefined;
+  return typeof code === 'string' && /^[A-Z]{2}$/.test(code) && code !== 'XX' ? code : null;
+}
+
 function requestOrigin(req: FastifyRequest): string | undefined {
   const origin = req.headers.origin;
   if (origin) return origin;

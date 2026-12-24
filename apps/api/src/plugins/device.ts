@@ -2,10 +2,11 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { AppConfig } from '../config/index.js';
 import { hmac, randomToken, sha256 } from '../lib/crypto.js';
 import type { Cookies } from './cookies.js';
-import { clientIp, networkOf } from './security.js';
+import { clientIp, countryOf, networkOf } from './security.js';
 
 export interface DeviceContext {
   ip: string;
+  country: string | null;
   userAgent: string | undefined;
   /** Raw device cookie value; services only ever store its hash. */
   deviceToken: string;
@@ -26,6 +27,7 @@ export function deviceContext(req: FastifyRequest, reply: FastifyReply, cookies:
   const ip = clientIp(req, config);
   return {
     ip,
+    country: countryOf(req, config),
     userAgent: req.headers['user-agent'],
     deviceToken,
     deviceHash: sha256(deviceToken),

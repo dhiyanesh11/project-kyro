@@ -2,6 +2,7 @@ import type { FastifyRequest } from 'fastify';
 import type { AppContext } from '../context.js';
 import { AppError, Errors } from '../lib/errors.js';
 import type { Cookies } from './cookies.js';
+import { countryOf } from './security.js';
 
 export interface AuthState {
   userId: string;
@@ -26,11 +27,12 @@ const STEP_UP_SEC = 30 * 60;
  */
 export function makeAuthGuards(ctx: AppContext, cookies: Cookies) {
   const findSession = ctx.db.prepare(
-    `SELECT s.id, s.device_id AS deviceId, s.last_seen_at AS lastSeen, u.role
+    `SELECT s.id, s.device_id AS deviceId, s.last_seen_at AS lastSeen, u.role, u.country
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id = ? AND s.user_id = ? AND s.revoked_at IS NULL AND s.expires_at > ?`,
   );
   const touch = ctx.db.prepare('UPDATE sessions SET last_seen_at = ? WHERE id = ?');
+  const moved = ctx.db.prepare('UPDATE users SET country = ? WHERE id = ?');
 
   async function requireAuth(req: FastifyRequest): Promise<void> {
     const token = cookies.read(req, cookies.access);
@@ -38,10 +40,12 @@ export function makeAuthGuards(ctx: AppContext, cookies: Cookies) {
     if (!claims) throw Errors.unauthorized();
     const now = Date.now();
     const row = findSession.get(claims.sid, claims.sub, now) as
-      | { id: string; deviceId: string; lastSeen: number; role: AuthState['role'] }
+      | { id: string; deviceId: string; lastSeen: number; role: AuthState['role']; country: string | null }
       | undefined;
     if (!row) throw Errors.unauthorized();
     if (now - row.lastSeen > TOUCH_EVERY_MS) touch.run(now, row.id);
+    const country = countryOf(req, ctx.config);
+    if (country && country !== row.country) moved.run(country, claims.sub);
     req.auth = { userId: claims.sub, sessionId: row.id, deviceId: row.deviceId, role: row.role, authAt: claims.authAt };
   }
 

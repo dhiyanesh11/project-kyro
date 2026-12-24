@@ -1,5 +1,13 @@
 # Changes
 
+## 24 December 2026, choose a pod by its number
+
+- **Booking starts with a number box.** It holds a random free pod, and people can type any number from 1 to 100,000. The page says at once if it's free, and offers the closest free one if it isn't.
+- **By a window, By the engines, Near Pod 069 and Random** fill in the box. Nothing is held until "Take pod …" is pressed. Tapping the ship works as before.
+- **Quick by design:** the page checks numbers itself with the list it already has for the drawing (`pages/book/findPod.ts`), and the server looks up one row (about a millionth of a second).
+- **A nearly full ship:** "pick one for me" gave up after 64 guesses and said the ship was full, half of the time with 99% booked. It now always finds the last free pod (`apps/api/test/fullship.test.ts`).
+- **Country:** the account keeps the country a passenger last opened the site from (Cloudflare's `CF-IPCountry`). It is in the data people can download and on the privacy page, and never shown on the site.
+
 ## 24 December 2026, found by name
 
 - **The name as people type it.** "Ark100K" is now in the home page's title, description and text, on the About page, and in the data for search engines (`SPELLINGS` in `build/site.ts`).

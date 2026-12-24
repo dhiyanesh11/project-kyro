@@ -183,6 +183,32 @@ describe('dashboard', () => {
     expect(seen.people.some((p: { teen: boolean }) => p.teen)).toBe(false);
   });
 
+  it('counts countries, for people who sign up now and for older accounts at their next visit', async () => {
+    await passenger(t, owner, 'boss_kyro');
+    const asha = new Browser(t.app);
+    await passenger(t, asha, 'asha');
+    expect((await owner.request('GET', `${PAGE}/numbers`)).json()).toMatchObject({ countries: [{ code: null, n: 2 }], countriesOn: true });
+
+    t.ctx.config.trustCloudflare = true;
+    const inFrance = new Browser(t.app);
+    inFrance.country = 'FR';
+    await passenger(t, inFrance, 'lea');
+    owner.country = 'IN';
+    asha.country = 'XX'; // Cloudflare couldn't tell
+    await asha.request('GET', `${API}/me`);
+    const n = (await owner.request('GET', `${PAGE}/numbers`)).json();
+    expect(n.countries).toEqual([{ code: 'FR', n: 1 }, { code: 'IN', n: 1 }, { code: null, n: 1 }]);
+    const people = (await owner.request('GET', `${PAGE}/passengers`)).json().people as { name: string; country: string | null }[];
+    expect(Object.fromEntries(people.map((p) => [p.name, p.country]))).toEqual({ lea: 'FR', boss_kyro: 'IN', asha: null });
+
+    asha.country = 'JP';
+    await asha.request('GET', `${API}/me`);
+    expect((await asha.request('GET', `${API}/me/export`)).json().account.country).toBe('JP');
+    expect((await asha.request('GET', `${API}/me`)).body).not.toContain('JP'); // the site itself doesn't get it
+    owner.country = undefined;
+    expect((await owner.request('GET', `${PAGE}/numbers`)).json().countriesOn).toBe(false);
+  });
+
   it('starts a new day at the reader’s midnight', async () => {
     await passenger(t, owner, 'boss_kyro');
     const { overview } = await import('../src/modules/dashboard/numbers.js');

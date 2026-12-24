@@ -35,6 +35,10 @@ export function overview(ctx: AppContext, tz: number, now = Date.now()) {
     // The server deletes these after a week (jobs/scheduler.ts).
     unfinished: one('SELECT COUNT(*) FROM users WHERE email_verified_at IS NULL'),
     days: Array.from({ length: CHART_DAYS }, (_, i) => ({ day: new Date((first + i) * DAY).toISOString().slice(0, 10), n: counted.get(first + i) ?? 0 })),
+    // Biggest first. No code: they haven't been on the site since countries are counted, or Cloudflare couldn't tell.
+    countries: ctx.db
+      .prepare("SELECT u.country AS code, COUNT(*) AS n FROM pods p JOIN users u ON u.id = p.user_id WHERE p.status = 'claimed' GROUP BY u.country ORDER BY u.country IS NULL, n DESC, u.country")
+      .all() as { code: string | null; n: number }[],
     jobs: DEPARTMENTS.map((d) => ({ name: d.name, n: jobs.get(d.slug) ?? 0 })),
     mail: ctx.config.smtp.map((m, i) => ({
       sent: (ctx.db.prepare('SELECT sent FROM mail_usage WHERE day = ? AND provider = ?').pluck().get(utcDay, i ? 'second' : 'first') as number | undefined) ?? 0,
@@ -53,12 +57,12 @@ export function passengers(ctx: AppContext, search: string, page: number, { ages
   const jobName = new Map<string | null, string>(DEPARTMENTS.map((d) => [d.slug, d.name]));
   const rows = ctx.db
     .prepare(
-      `SELECT u.username AS name, u.age_band = 'teen' AS teen, u.email_verified_at IS NOT NULL AS confirmed, u.created_at AS joined,
+      `SELECT u.username AS name, u.age_band = 'teen' AS teen, u.email_verified_at IS NOT NULL AS confirmed, u.created_at AS joined, u.country,
               p.number AS pod, p.department AS job, COALESCE(p.show_public, 0) AS shown,
               (SELECT MAX(s.last_seen_at) FROM sessions s WHERE s.user_id = u.id) AS seen
          ${from} ORDER BY u.created_at DESC, u.id LIMIT ? OFFSET ?`,
     )
-    .all(text, like, pod, PAGE_SIZE, page * PAGE_SIZE) as { name: string; teen: number; confirmed: number; joined: number; pod: number | null; job: string | null; shown: number; seen: number | null }[];
+    .all(text, like, pod, PAGE_SIZE, page * PAGE_SIZE) as { name: string; teen: number; confirmed: number; joined: number; country: string | null; pod: number | null; job: string | null; shown: number; seen: number | null }[];
   return {
     total: ctx.db.prepare(`SELECT COUNT(*) ${from}`).pluck().get(text, like, pod) as number,
     pageSize: PAGE_SIZE,

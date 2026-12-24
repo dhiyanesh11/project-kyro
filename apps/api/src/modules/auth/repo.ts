@@ -53,8 +53,8 @@ function prepare(db: DB) {
     userByEmail: db.prepare('SELECT * FROM users WHERE email_hash = ?'),
     nameTaken: db.prepare('SELECT 1 FROM users WHERE username = ?').pluck(),
     insertUser: db.prepare(
-      `INSERT INTO users (id, username, email_hash, email_enc, password_hash, age_band, created_at)
-       VALUES (@id, @username, @emailHash, @emailEnc, @passwordHash, @ageBand, @now)`,
+      `INSERT INTO users (id, username, email_hash, email_enc, password_hash, age_band, country, created_at)
+       VALUES (@id, @username, @emailHash, @emailEnc, @passwordHash, @ageBand, @country, @now)`,
     ),
     verifyEmail: db.prepare('UPDATE users SET email_verified_at = ? WHERE id = ? AND email_verified_at IS NULL'),
     setPassword: db.prepare('UPDATE users SET password_hash = ? WHERE id = ?'),
@@ -122,7 +122,7 @@ export class AuthRepo {
   userByName = (name: string) => this.q.userByName.get(name) as UserRow | undefined;
   userByEmail = (hash: Buffer) => this.q.userByEmail.get(hash) as UserRow | undefined;
   nameTaken = (name: string) => this.q.nameTaken.get(name) === 1;
-  insertUser = (u: { id: string; username: string; emailHash: Buffer; emailEnc: Buffer; passwordHash: string; ageBand: string; now: number }) =>
+  insertUser = (u: { id: string; username: string; emailHash: Buffer; emailEnc: Buffer; passwordHash: string; ageBand: string; country: string | null; now: number }) =>
     this.q.insertUser.run(u);
   verifyEmail = (id: string, now: number) => this.q.verifyEmail.run(now, id);
   setPassword = (id: string, hash: string) => this.q.setPassword.run(hash, id);

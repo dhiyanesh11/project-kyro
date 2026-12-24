@@ -4,6 +4,7 @@ import {
   type HoldInfo,
   LORE_PODS,
   MILESTONES,
+  milestoneReached,
   type SeatStatus,
   TOTAL_PODS,
   type ShipPods,
@@ -57,13 +58,14 @@ export class ShipService {
           WHERE p.status = 'claimed' ORDER BY p.claimed_at DESC LIMIT 8`,
       )
       .all() as { pod: number; name: string | null }[];
+    const day = Number(getSetting(db, 'day') ?? CANON_DEFAULTS.day);
     const value: ShipStatus = {
-      day: Number(getSetting(db, 'day') ?? CANON_DEFAULTS.day),
+      day,
       onBoard: counts.n,
       named: counts.named,
       total: TOTAL_PODS,
       departments,
-      milestones: MILESTONES.map((m) => ({ threshold: m.threshold, title: m.title, unlocked: counts.n >= m.threshold })),
+      milestones: MILESTONES.map((m) => ({ threshold: m.threshold, title: m.title, unlocked: milestoneReached(m, counts.n, day) })),
       recent,
       podsVersion: this.version,
       updatedAt: now,

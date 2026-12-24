@@ -192,29 +192,23 @@ export function xrayGlass(): ShaderMaterial {
   });
 }
 
-/** Rocket exhaust (used once the passenger count unlocks "engines on"). */
-export function exhaust(): ShaderMaterial {
+/** Firelight on the deck under the engines, breathing slowly with a fast flicker on top. */
+export function deckGlow(): ShaderMaterial {
   return new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
     uniforms: { uTime: { value: 0 } },
     vertexShader: /* glsl */ `
-      uniform float uTime; varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        vec3 p = position;
-        p.xz *= 1.0 + (sin(uTime * 31.0 + p.y * 9.0) * 0.04) * (1.0 - uv.y);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-      }`,
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
       uniform float uTime; varying vec2 vUv;
       void main() {
-        float along = vUv.y;
-        float flick = 0.85 + 0.15 * sin(uTime * 43.0 + vUv.x * 30.0);
-        vec3 core = mix(vec3(1.0, 0.5, 0.15), vec3(1.0, 0.95, 0.8), pow(along, 1.5));
-        float a = pow(along, 1.4) * flick;
-        gl_FragColor = vec4(core * 2.2 * a, a);
+        float d = length(vUv - 0.5) * 2.0;
+        float a = pow(max(1.0 - d, 0.0), 1.6) * (0.86 + 0.08 * sin(uTime * 2.1) + 0.06 * sin(uTime * 23.0));
+        gl_FragColor = vec4(mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.78, 0.45), a) * a * 1.5, 1.0);
+        #include <colorspace_fragment>
       }`,
   });
 }

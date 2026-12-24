@@ -3,7 +3,7 @@ import { type ThreeEvent, useFrame } from '@react-three/fiber';
 import type { InstancedMesh} from 'three';
 import { Color, type Mesh, Object3D, PlaneGeometry, ShaderMaterial } from 'three';
 import { VISUAL_PODS } from '@ark/shared';
-import { nearestPod, podGrid } from '../hull';
+import { nearestPod, podGrid, radiusAt } from '../hull';
 import { P, hdr } from '../palette';
 
 /** Rounded capsule pods: fill + lighter rim, colour per instance, drawn in one call. */
@@ -64,7 +64,7 @@ export function XrayPods(p: XrayPodsProps) {
   const S = p.scale;
   const geometry = useMemo(() => new PlaneGeometry(g.podSize.PW * S, g.podSize.PH * S * 0.92), [g, S]);
   const material = useMemo(podMaterial, []);
-  const ribs = useMemo(() => g.decks.slice(1).map((d) => p.baseY - (d.yTop - 0.0245) * S), [g, p.baseY, S]);
+  const ribs = useMemo(() => g.decks.slice(1).map((d) => ({ y: p.baseY - (d.yTop - 0.0245) * S, width: 1.85 * radiusAt(d.yTop - 0.0245) * S })), [g, p.baseY, S]);
 
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -120,9 +120,9 @@ export function XrayPods(p: XrayPodsProps) {
         <planeGeometry args={[g.podSize.SPINE * S * 0.6, 4.75 * S]} />
         <meshBasicMaterial color={hdr(P.cyan, 1.3)} transparent opacity={0.8} />
       </mesh>
-      {ribs.map((y) => (
+      {ribs.map(({ y, width }) => (
         <mesh key={y} position={[0, y, 0.015]}>
-          <planeGeometry args={[1.85 * S, 0.012 * S]} />
+          <planeGeometry args={[width, 0.012 * S]} />
           <meshBasicMaterial color={hdr(P.cyan, 0.9)} transparent opacity={0.55} />
         </mesh>
       ))}

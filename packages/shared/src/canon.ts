@@ -40,14 +40,18 @@ export interface Milestone {
   threshold: number;
   title: string;
   detail: string;
+  /** The day (episode) this happened in the videos. From then on it is true here as well, whatever the count says. */
+  storyDay?: number;
 }
 
 export const MILESTONES: readonly Milestone[] = [
-  { threshold: 1_000, title: 'Engines on', detail: 'Five bell nozzles light up on the pad.' },
-  { threshold: 5_000, title: 'Observation Deck opens', detail: 'Kitchen + Pantry and Survival Academy added.' },
+  { threshold: 1_000, title: 'Engines on', detail: 'Five bell nozzles light up on the pad.', storyDay: 2 },
+  { threshold: 5_000, title: 'Observation Deck opens', detail: 'Kitchen + Pantry and Survival Academy added.', storyDay: 2 },
   { threshold: 10_000, title: 'Lift-off', detail: 'The ARK leaves the pad.' },
   { threshold: 100_000, title: 'Kepler-452b', detail: 'Every pod full. We reach the planet.' },
 ] as const;
+
+export const milestoneReached = (m: Milestone, onBoard: number, day: number): boolean => onBoard >= m.threshold || (m.storyDay !== undefined && day >= m.storyDay);
 
 /** The first passengers get "Founding crew" on their boarding pass. */
 export const FOUNDING_CREW = 1_000;

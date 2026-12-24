@@ -19,21 +19,26 @@ const REFRESH_MS = 20_000;
 export function usePodData(version: number | undefined): PodData {
   const [pods, setPods] = useState<ShipPods | null>(null);
   const last = useRef(0);
+  const here = useRef(true);
 
   useEffect(() => {
-    let alive = true;
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const due = last.current ? last.current + REFRESH_MS * (1 + Math.random() * 0.5) - Date.now() : 0;
     const timer = setTimeout(() => {
       last.current = Date.now();
       api.get<ShipPods>('/ship/pods').then(
-        (p) => alive && setPods(p),
+        // A list that is on its way still counts when the version moves on meanwhile. Only leaving the page drops it.
+        (p) => here.current && setPods(p),
         () => undefined,
       );
     }, Math.max(0, due));
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, [version]);
 
   return useMemo(() => {

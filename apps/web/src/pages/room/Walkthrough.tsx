@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Canvas } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { Html, PerformanceMonitor } from '@react-three/drei';
 import { compartment, thumbUrl } from '../../compartments';
 import type { Compartment } from '../../compartments/types';
 import { CompartmentRail } from '../../components/CompartmentRail';
@@ -23,6 +23,7 @@ const HINT = touch ? 'Left thumb walks, right thumb looks. Tap things to see wha
 /** The room itself, in 3D. `awake` is false while the visitor is reading below it: nothing is drawn then. */
 export default function Walkthrough({ room, awake }: { room: Compartment; awake: boolean }) {
   const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? null;
   const q = useQuality();
   const pad = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<RoomData | null>(null);
@@ -39,7 +40,7 @@ export default function Walkthrough({ room, awake }: { room: Compartment; awake:
     fetchJson<RoomData>(art(`/ship/rooms/${room.slug}.json`)).then(setData, () => setFailed(true));
   }, [room]);
 
-  const go = useCallback((slug: string) => navigate(`/ship/rooms/${slug}`), [navigate]);
+  const go = useCallback((slug: string) => navigate(`/ship/rooms/${slug}`, { state: { from: room.slug } }), [navigate, room.slug]);
   const onUse = useCallback(() => {
     if (stored.get('ark.walked')) return;
     stored.set('ark.walked', '1');
@@ -58,6 +59,7 @@ export default function Walkthrough({ room, awake }: { room: Compartment; awake:
           role="group"
           aria-label={`Inside the ship: ${room.title}`}
         >
+          {awake && data && <PerformanceMonitor onDecline={q.drop} flipflops={2} />}
           <Suspense fallback={null}>{data && <RoomModel key={room.slug} slug={room.slug} data={data} quality={q.quality} />}</Suspense>
           {room.doors.map((d) => (
             <Html key={d.to} position={d.at} center zIndexRange={[12, 0]}>
@@ -67,7 +69,7 @@ export default function Walkthrough({ room, awake }: { room: Compartment; awake:
             </Html>
           ))}
           {tap && <TapMarker at={tap.at} />}
-          <FirstPerson room={room} awake={awake} pad={pad} onTap={setTap} onDoor={go} onUse={onUse} />
+          <FirstPerson room={room} from={from} awake={awake} pad={pad} onTap={setTap} onDoor={go} onUse={onUse} />
         </Canvas>
       </View3D>
       <div className={s.pad} ref={pad} aria-hidden>

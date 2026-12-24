@@ -42,7 +42,7 @@ export function RoomModel({ slug, data, quality }: { slug: string; data: RoomDat
   const names = useMemo(() => [...new Set(Object.values(data.materials).flatMap((m) => (m.tex ? [m.tex] : [])))], [data]);
   const textures = useTexture(names.map((n) => art(`${BASE}/tex/${n}.webp`))) as Texture[];
 
-  const { meshes, glow } = useMemo(() => {
+  const meshes = useMemo(() => {
     const maps = new Map(
       names.map((n, i) => {
         const t = textures[i]!;
@@ -69,8 +69,11 @@ export function RoomModel({ slug, data, quality }: { slug: string; data: RoomDat
       copy.matrix.copy(mesh.matrixWorld);
       meshes.push(copy);
     });
-    return { meshes, glow: halos(data.lights, gl.getPixelRatio()) };
+    return meshes;
   }, [gltf, data, names, textures, gl]);
+  // Sized in screen pixels, so they change with the picture quality.
+  const dpr = useThree((s) => s.viewport.dpr);
+  const glow = useMemo(() => halos(data.lights, dpr), [data, dpr]);
 
   const plasma = useMemo(() => meshes.flatMap((m) => ((m.material as ShaderMaterial).uniforms.uTime ? [m.material as ShaderMaterial] : [])), [meshes]);
   useFrame(({ clock }) => {
@@ -89,10 +92,15 @@ export function RoomModel({ slug, data, quality }: { slug: string; data: RoomDat
   useEffect(
     () => () => {
       meshes.forEach((m) => (m.material as { dispose(): void }).dispose());
+    },
+    [meshes],
+  );
+  useEffect(
+    () => () => {
       glow.geometry.dispose();
       glow.material.dispose();
     },
-    [meshes, glow],
+    [glow],
   );
 
   return (

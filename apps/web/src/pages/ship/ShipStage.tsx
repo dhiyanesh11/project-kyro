@@ -9,6 +9,7 @@ import { Loader, TopBar } from '../../components/Stage';
 import { Button, ButtonLink } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { fmt } from '../../lib/format';
+import { enginesOn } from '../../lib/engines';
 import { useShipStatus } from '../../lib/useShipStatus';
 import { useQuality, useReducedMotion } from '../../lib/useViewPrefs';
 import { type ExteriorMeta, exteriorUrls, fetchJson } from '../../three/assets';
@@ -45,7 +46,7 @@ export default function ShipStage() {
               quality={q.quality}
               xray={xray}
               reducedMotion={reducedMotion}
-              onBoard={onBoard}
+              enginesOn={enginesOn(status)}
               pods={pods}
               myVisual={user?.pod ? visualIndexOf(user.pod.number) : null}
               selected={null}

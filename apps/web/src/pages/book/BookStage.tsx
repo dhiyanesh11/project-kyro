@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { HOLD_MINUTES, LORE_PODS, type HoldInfo, type MeUser, type MyPod, POD_069, type Spot, TOTAL_PODS, formatPod, visualIndexOf } from '@ark/shared';
+import { BESIDE_069_VISUAL, HOLD_MINUTES, LORE_PODS, type HoldInfo, type MeUser, type MyPod, POD069_VISUAL, type Spot, TOTAL_PODS, formatPod, visualIndexOf } from '@ark/shared';
 import { View3D } from '../../components/View3D';
 import { art } from '../../lib/art';
 import { Loader, TopBar } from '../../components/Stage';
 import { Alert, Button, ButtonLink } from '../../components/ui';
 import { api, errorMessage, HttpError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { enginesOn } from '../../lib/engines';
 import { useShipStatus } from '../../lib/useShipStatus';
 import { useQuality, useReducedMotion } from '../../lib/useViewPrefs';
 import { type ExteriorMeta, exteriorUrls, fetchJson } from '../../three/assets';
@@ -27,6 +28,9 @@ const SPOTS: { spot: Exclude<Spot, 'surprise'>; title: string }[] = [
   { spot: 'engine', title: 'By the engines' },
   { spot: 'beside069', title: 'Near Pod 069' },
 ];
+
+/** 069 has a light of its own but nothing to book: a tap on it opens the pods beside it. */
+const sectionOf = (visual: number) => (visual === POD069_VISUAL ? BESIDE_069_VISUAL : visual);
 
 function useSecondsLeft(until: number | null): number {
   const [now, setNow] = useState(Date.now());
@@ -87,7 +91,7 @@ export default function BookStage() {
   const linkedOk = Number.isInteger(linked) && linked >= 1 && linked <= TOTAL_PODS;
 
   const [meta, setMeta] = useState<ExteriorMeta | null>(null);
-  const [visual, setVisual] = useState<number | null>(linkedOk ? visualIndexOf(linked === POD_069 ? POD_069 - 1 : linked) : null);
+  const [visual, setVisual] = useState<number | null>(linkedOk ? sectionOf(visualIndexOf(linked)) : null);
   const [hold, setHold] = useState<HoldInfo | null>(null);
   // A link to one exact pod (a friend's pass, "beside 069") offers that pod before anything else.
   const [offer, setOffer] = useState<number | null>(linkedOk && !(linked in LORE_PODS) ? linked : null);
@@ -171,7 +175,6 @@ export default function BookStage() {
   const names = user ? ['Pod', 'Job'] : ['Pod', 'Job', 'You', 'Email'];
   const stepNo = !hold ? 1 : { job: 2, details: 3, code: 4 }[step];
   const deck = hold ? podGrid().deckOf[visualIndexOf(hold.number)]! + 1 : 0;
-  const onBoard = status?.onBoard ?? 0;
 
   return (
     <main className={ship.stage}>
@@ -185,7 +188,7 @@ export default function BookStage() {
               xray
               panel
               reducedMotion={reducedMotion}
-              onBoard={onBoard}
+              enginesOn={enginesOn(status)}
               pods={pods}
               myVisual={mine ? visualIndexOf(mine.number) : null}
               selected={mine ? visualIndexOf(mine.number) : visual}
@@ -195,7 +198,7 @@ export default function BookStage() {
                   : (v) => {
                       setError(null);
                       setOffer(null);
-                      setVisual(v);
+                      setVisual(sectionOf(v));
                     }
               }
               onQualityDrop={q.drop}

@@ -1,22 +1,13 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MIN_ACCOUNT_AGE } from '@ark/shared';
+import { ContactLink } from '../components/ContactLink';
 import { ButtonLink } from '../components/ui';
-import { CONTACT_EMAIL, INSTAGRAM, OPERATOR } from '../lib/site';
+import { OPERATOR } from '../lib/site';
 import s from './Page.module.css';
 
 const UPDATED = '24 December 2026';
 const ADS_ON = !!import.meta.env.VITE_ADSENSE_CLIENT;
-
-function Contact() {
-  return CONTACT_EMAIL ? (
-    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-  ) : (
-    <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-      @storiesbykyro on Instagram
-    </a>
-  );
-}
 
 function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
@@ -36,7 +27,7 @@ export function Privacy() {
     <LegalPage title="Privacy" intro="We keep as little as we can to give you a pod and keep it yours. We don’t sell your data.">
       <h2>Who runs this</h2>
       <p>
-        ARK-100K is run by {OPERATOR}. For anything about your data, including a complaint, write to <Contact />. We answer within 30 days.
+        ARK-100K is run by {OPERATOR}. For anything about your data, including a complaint, write to <ContactLink />. We answer within 30 days.
       </p>
 
       <h2>What we store, and for how long</h2>
@@ -111,7 +102,7 @@ export function Privacy() {
 
       <h2>Who helps us run it</h2>
       <ul>
-        <li>Cloudflare delivers the site, checks that visitors are human, and stores the backups.</li>
+        <li>Cloudflare delivers the site, checks that visitors are human, stores the backups, and counts page views for us without cookies.</li>
         <li>Amazon Web Services (AWS) hosts our server, in the United States.</li>
         <li>Brevo sends the emails with your codes.</li>
         <li>Have I Been Pwned tells us if a new password has leaked before. It only ever sees the first five characters of a scrambled version.</li>
@@ -122,7 +113,7 @@ export function Privacy() {
       <h2>Age</h2>
       <p>
         You need to be {MIN_ACCOUNT_AGE} or older to make an account. {MIN_ACCOUNT_AGE < 18 && 'If you are under 18, ask a parent first. '}
-        Anyone can look around the ship without one. A parent can ask us to delete their child’s account at <Contact />.
+        Anyone can look around the ship without one. A parent can ask us to delete their child’s account at <ContactLink />.
       </p>
 
       <h2>Your choices</h2>
@@ -131,7 +122,7 @@ export function Privacy() {
           See, download or delete everything we hold about you on <Link to="/me">your pod page</Link>. Deleting is immediate.
         </li>
         <li>Hide your name from the ship at any time, on the same page.</li>
-        <li>Wrong or missing something? Write to <Contact /> and we’ll fix it.</li>
+        <li>Wrong or missing something? Write to <ContactLink /> and we’ll fix it.</li>
         <li>If you’re not happy with our answer, you can complain to the Data Protection Board of India or your local authority.</li>
       </ul>
     </LegalPage>
@@ -161,7 +152,7 @@ export function Terms() {
       <p>The site is free and made by a small team. It may change, pause or stop, and it comes without guarantees as far as the law allows. Indian law applies.</p>
       <h2>Questions</h2>
       <p>
-        Write to <Contact />.
+        Write to <ContactLink />.
       </p>
     </LegalPage>
   );

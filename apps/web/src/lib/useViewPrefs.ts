@@ -13,11 +13,14 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
+/** This device couldn't keep up once: later pages start light, until the site is opened again. */
+let slow = false;
+
 export function useQuality() {
   const [quality, setQuality] = useState<Quality>(() => {
     const saved = stored.get('ark.quality');
     if (saved === 'high' || saved === 'low') return saved;
-    return navigator.hardwareConcurrency <= 4 ? 'low' : 'high';
+    return slow || navigator.hardwareConcurrency <= 4 ? 'low' : 'high';
   });
   return {
     quality,
@@ -28,6 +31,7 @@ export function useQuality() {
     },
     /** Called when the frame rate drops; a manual choice always wins. */
     drop: () => {
+      slow = true;
       if (!stored.get('ark.quality')) setQuality('low');
     },
   };

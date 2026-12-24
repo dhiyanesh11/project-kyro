@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { POD069_VISUAL, podRangeOfVisual, visualIndexOf } from '@ark/shared';
+import { BESIDE_069_VISUAL, POD069_VISUAL, TOTAL_PODS, VISUAL_PODS, podRangeOfVisual, visualIndexOf } from '@ark/shared';
 import { Browser, passenger, testApp } from './helpers.js';
 
 let t: Awaited<ReturnType<typeof testApp>>;
@@ -11,9 +11,24 @@ afterAll(async () => {
 });
 
 describe('pod mapping', () => {
-  it('places 069 at its drawn slot and keeps 068/070 beside it', () => {
+  it('gives 069 a light of its own, with 068 and 070 in the one beside it', () => {
     expect(visualIndexOf(69)).toBe(POD069_VISUAL);
-    expect(visualIndexOf(68)).toBe(POD069_VISUAL);
+    expect(visualIndexOf(68)).toBe(BESIDE_069_VISUAL);
+    expect(visualIndexOf(70)).toBe(BESIDE_069_VISUAL);
+    expect(podRangeOfVisual(POD069_VISUAL)).toEqual([69, 69]);
+  });
+
+  it('puts every pod behind exactly one light, and the seat map shows the same pods', () => {
+    const behind = new Uint16Array(VISUAL_PODS);
+    for (let n = 1; n <= TOTAL_PODS; n++) {
+      const v = visualIndexOf(n);
+      behind[v]! += 1;
+      const [lo, hi] = podRangeOfVisual(v);
+      if (n < lo || n > hi) throw new Error(`pod ${n} is outside ${lo} to ${hi}`);
+    }
+    expect(behind[POD069_VISUAL]).toBe(1);
+    expect(Math.min(...behind.filter((_, v) => v !== POD069_VISUAL))).toBeGreaterThanOrEqual(20);
+    expect(Math.max(...behind)).toBeLessThanOrEqual(21);
     for (const n of [1, 500, 3_500, 99_999, 100_000]) {
       const [lo, hi] = podRangeOfVisual(visualIndexOf(n));
       expect(n >= lo && n <= hi).toBe(true);

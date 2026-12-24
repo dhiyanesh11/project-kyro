@@ -1,28 +1,39 @@
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ConeGeometry } from 'three';
-import { exhaust } from '../shaders/effects';
+import { Color } from 'three';
+import type { ExteriorMeta } from '../assets';
+import { deckGlow } from '../shaders/effects';
+import type { HaloSpec } from './Atmosphere';
 
-/** Five idle-burn plumes (large centre, two medium, two small), shown once engines unlock. */
-export function Engines({ scale: S, baseY }: { scale: number; baseY: number }) {
-  const mat = useMemo(exhaust, []);
-  const cone = useMemo(() => new ConeGeometry(0.36, 2.2, 24, 1, true).rotateX(Math.PI).translate(0, -1.1, 0), []);
-  useFrame(({ clock }) => {
-    mat.uniforms.uTime!.value = clock.elapsedTime;
-  });
-  const top = baseY - 5.27 * S;
-  const nozzles: [number, number, number][] = [
-    [0, 0, 1],
-    [-0.46, 0.22, 0.78],
-    [0.46, 0.22, 0.78],
-    [-0.8, -0.08, 0.6],
-    [0.8, -0.08, 0.6],
+/** x, z and size of the five nozzles, in hull units: one large, two medium, two small. */
+const NOZZLES: readonly [number, number, number][] = [
+  [0, 0, 1],
+  [-0.46, 0.22, 0.78],
+  [0.46, 0.22, 0.78],
+  [-0.8, -0.08, 0.6],
+  [0.8, -0.08, 0.6],
+];
+const FIRE = new Color(1.0, 0.5, 0.16);
+
+/** Glow at each nozzle and where the exhaust leaves the platform. Drawn together with the lamps of the pad. */
+export function engineHalos(meta: ExteriorMeta): HaloSpec[] {
+  const S = meta.scale;
+  return [
+    ...NOZZLES.map(([x, z, size]): HaloSpec => ({ pos: [x * S, meta.mountTop + 0.5, z * S], color: FIRE, size: 2.2 + 2.2 * size })),
+    { pos: [7.4, 0.9, 0], color: FIRE, size: 6 },
+    { pos: [-7.4, 0.9, 0], color: FIRE, size: 6 },
   ];
+}
+
+/** Engines idling on the pad: the flames are down in the platform, so what you see is their light on the deck. */
+export function Engines({ meta }: { meta: ExteriorMeta }) {
+  const glow = useMemo(deckGlow, []);
+  useFrame(({ clock }) => {
+    glow.uniforms.uTime!.value = clock.elapsedTime;
+  });
   return (
-    <group>
-      {nozzles.map(([x, z, s]) => (
-        <mesh key={`${x}${z}`} geometry={cone} material={mat} position={[x * S, top - 0.47 * s * S, z * S]} scale={s * S * 0.9} renderOrder={6} />
-      ))}
-    </group>
+    <mesh material={glow} rotation={[-Math.PI / 2, 0, 0]} position={[0, meta.mountTop + 0.06, 0]} renderOrder={3}>
+      <planeGeometry args={[11, 11]} />
+    </mesh>
   );
 }

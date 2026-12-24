@@ -51,15 +51,17 @@ export function VentFog({ meta, density = 1 }: { meta: ExteriorMeta; density?: n
   );
 }
 
-interface HaloSpec {
+export interface HaloSpec {
   pos: Vec3;
   color: Color;
   size: number;
   blink?: number;
 }
 
+const NONE: HaloSpec[] = [];
+
 /** Glow around every lamp, beacon and lit window: the cheap stand-in for bloom. */
-export function Halos({ meta, extra = [] }: { meta: ExteriorMeta; extra?: HaloSpec[] }) {
+export function Halos({ meta, extra = NONE }: { meta: ExteriorMeta; extra?: HaloSpec[] }) {
   const specs = useMemo<HaloSpec[]>(() => {
     const warm = new Color(1.0, 0.72, 0.4);
     return [

@@ -1,3 +1,4 @@
+import { POD069_VISUAL } from '@ark/shared';
 import layout from '@ark/shared/podLayout';
 
 /** Hull maths shared with blender/textures.py (spec units: radius 1, y down from the nose tip). */
@@ -67,8 +68,15 @@ export function podGrid(): PodGrid {
   return grid;
 }
 
-/** Neighbouring drawn pod in a direction (for the seat map's arrows). */
-export function neighbour(v: number, dir: 'left' | 'right' | 'up' | 'down'): number {
+type Direction = 'left' | 'right' | 'up' | 'down';
+
+/** Neighbouring drawn pod in a direction (for the seat map's arrows). Steps over 069: there is nothing to book in it. */
+export function neighbour(v: number, dir: Direction): number {
+  const next = beside(v, dir);
+  return next === POD069_VISUAL ? beside(next, dir) : next;
+}
+
+function beside(v: number, dir: Direction): number {
   const g = podGrid();
   const r = g.rowOf[v]!;
   if (dir === 'left' || dir === 'right') {

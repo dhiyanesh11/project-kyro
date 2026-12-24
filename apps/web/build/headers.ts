@@ -1,6 +1,8 @@
 import type { SiteOptions } from './site';
 
 const TURNSTILE = 'https://challenges.cloudflare.com';
+/** Cloudflare's visitor statistics. It adds the script itself, and only on its own hosting. */
+const STATS = { script: 'https://static.cloudflareinsights.com', send: 'https://cloudflareinsights.com' };
 
 /**
  * Content-Security-Policy. Without ads: a tight allow-list, no inline scripts.
@@ -9,6 +11,7 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
  */
 export function cspFor(o: SiteOptions, nonce?: string): string {
   const api = o.apiUrl ? new URL(o.apiUrl).origin : '';
+  const stats = o.host === 'cloudflare';
   const common = ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "style-src 'self' 'unsafe-inline'", "worker-src 'self' blob:"];
   // 'wasm-unsafe-eval': the 3D geometry decoder is WebAssembly. It does not allow eval().
   const rules = nonce
@@ -22,10 +25,10 @@ export function cspFor(o: SiteOptions, nonce?: string): string {
       ]
     : [
         "default-src 'self'",
-        `script-src 'self' 'wasm-unsafe-eval' ${TURNSTILE}`,
+        `script-src 'self' 'wasm-unsafe-eval' ${TURNSTILE}${stats ? ` ${STATS.script}` : ''}`,
         "img-src 'self' data: blob:",
         "font-src 'self' data:",
-        `connect-src 'self' ${api}`.trim(),
+        ['connect-src', "'self'", api, stats && STATS.send].filter(Boolean).join(' '),
         `frame-src ${TURNSTILE}`,
       ];
   // Only for a real deploy: on plain http://localhost it would send the browser to https.

@@ -1,5 +1,17 @@
 # Changes
 
+## 24 December 2026, bug fixes
+
+- **Pod lights:** 069 has a light of its own, so 068, 070 and the pods around them light up beside it. The other pods keep their place, give or take one light, except one group of 21 that traded places with them.
+- **Lights show at once.** The page used to throw away its first list of booked pods and wait 20 to 30 seconds.
+- **Doors** put you at the door you came through, looking into the room.
+- **Walking** stops when you let go, whatever else is held down.
+- **Rooms** switch to Lite on slow devices too, and the next pages start light.
+- **X-ray deck lines** end at the hull.
+- **Engines** are on from day 2 of the story (`storyDay` in `packages/shared/src/canon.ts`), and you can see them glow. Before, the flames were hidden inside the platform.
+- Cloudflare's visitor statistics are no longer blocked. The privacy page mentions them.
+- The email address is left out of the finished HTML, where Cloudflare scrambled it.
+
 ## 24 December 2026, pages to read
 
 - **22 written pages:** the nine rooms, the eight jobs (`/crew/<job>`), both episodes (`/story`), Pod 069, Kepler-452b and how the ship was built. Rooms show their text below the 3D view.

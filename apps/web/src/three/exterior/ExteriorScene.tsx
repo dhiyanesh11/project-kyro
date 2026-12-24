@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Html, useTexture } from '@react-three/drei';
 import { EquirectangularReflectionMapping, SRGBColorSpace } from 'three';
-import { MILESTONES } from '@ark/shared';
 import { COMPARTMENTS } from '../../compartments';
 import { type ExteriorMeta, type Quality, exteriorUrls } from '../assets';
 import { CameraRig, type Limits, type Shot } from '../CameraRig';
@@ -10,7 +9,7 @@ import type { PodData } from '../hooks/usePodData';
 import { podGrid, radiusAt } from '../hull';
 import { PAD_SKY, Stars } from '../Stars';
 import { FloodBeams, Halos, VentFog } from './Atmosphere';
-import { Engines } from './Engines';
+import { engineHalos, Engines } from './Engines';
 import { LaunchSite } from './LaunchSite';
 import { XrayPods } from './XrayPods';
 import s from './pins.module.css';
@@ -21,7 +20,7 @@ export interface ExteriorProps {
   /** X-ray hull instead of the solid one. */
   xray: boolean;
   reducedMotion: boolean;
-  onBoard: number;
+  enginesOn: boolean;
   pods: PodData;
   myVisual: number | null;
   selected: number | null;
@@ -102,8 +101,8 @@ export function ExteriorScene(p: ExteriorProps) {
     return { position: [tx, ty + 0.4, d], target: [tx, ty, 0] };
   }, [p.xray, p.panel, p.selected, aspect, size.width, g, S, meta.shipBaseY, midY]);
 
-  const enginesOn = p.onBoard >= MILESTONES[0]!.threshold;
   const high = p.quality === 'high';
+  const fire = useMemo(() => (p.enginesOn ? engineHalos(meta) : undefined), [p.enginesOn, meta]);
 
   return (
     <>
@@ -115,9 +114,9 @@ export function ExteriorScene(p: ExteriorProps) {
       </mesh>
       <LaunchSite meta={meta} quality={p.quality} xray={p.xray} />
       <VentFog meta={meta} density={high ? 1 : 0.55} />
-      {!p.xray && <Halos meta={meta} />}
+      {!p.xray && <Halos meta={meta} extra={fire} />}
       {!p.xray && <FloodBeams meta={meta} target={[0, meta.mountTop + 7, 0]} />}
-      {enginesOn && <Engines scale={S} baseY={meta.shipBaseY} />}
+      {p.enginesOn && <Engines meta={meta} />}
       <XrayPods
         visible={p.xray}
         scale={S}

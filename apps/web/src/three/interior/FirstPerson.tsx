@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { type Mesh, type PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
 import { describe, isDoor } from '../../compartments/describe';
 import type { Compartment, Thing } from '../../compartments/types';
-import { canStand, step } from './walk';
+import { arrival, canStand, step } from './walk';
 
 const EYE = 1.65;
 const SPEED = 2.6; // m/s
@@ -18,6 +18,8 @@ export interface Tap {
 
 interface Props {
   room: Compartment;
+  /** The room the visitor came from: they start at that door. */
+  from: string | null;
   /** False while the room is scrolled away: the keys then belong to the page. */
   awake: boolean;
   /** The on-screen pad: hidden until a thumb lands, then it appears under it. */
@@ -34,7 +36,7 @@ interface Props {
  *  - W A S D: walk. Arrows: turn. Trackpad or wheel scroll: walk; sideways scroll: step sideways.
  *  - Tap the floor to go there, a door to go through, anything else to read about it.
  */
-export function FirstPerson({ room, awake, pad, onTap, onDoor, onUse }: Props) {
+export function FirstPerson({ room, from, awake, pad, onTap, onDoor, onUse }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const scene = useThree((s) => s.scene);
   const dom = useThree((s) => s.gl.domElement);
@@ -49,9 +51,10 @@ export function FirstPerson({ room, awake, pad, onTap, onDoor, onUse }: Props) {
   }, [awake, v]);
 
   useEffect(() => {
-    Object.assign(v, { x: room.spawn.at[0], z: room.spawn.at[1], yaw: room.spawn.yaw, pitch: -0.03, vx: 0, vz: 0, goal: null });
+    const start = arrival(room, from);
+    Object.assign(v, { x: start.at[0], z: start.at[1], yaw: start.yaw, pitch: -0.03, vx: 0, vz: 0, goal: null });
     camera.rotation.order = 'YXZ';
-  }, [room, camera, v]);
+  }, [room, from, camera, v]);
 
   useEffect(() => {
     camera.fov = size.width < size.height ? 78 : size.height < 480 ? 58 : 64;
@@ -144,13 +147,15 @@ export function FirstPerson({ room, awake, pad, onTap, onDoor, onUse }: Props) {
       cb.current.onUse();
     };
     const key = (e: KeyboardEvent) => {
+      // Macs never report a key let go while Cmd is down, so Cmd stops the walk.
+      if (e.key === 'Meta') v.keys.clear();
       if (!/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return;
+      // Letting go always counts, whatever else is held down.
+      if (e.type === 'keyup') return void v.keys.delete(e.code);
       if (!on.current || e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
-      if (e.type === 'keydown') {
-        v.keys.add(e.code);
-        cb.current.onUse();
-      } else v.keys.delete(e.code);
+      v.keys.add(e.code);
+      cb.current.onUse();
     };
     const reset = () => {
       v.keys.clear();

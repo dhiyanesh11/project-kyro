@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Article, Onward } from '../../components/Article';
 import a from '../../components/Article.module.css';
+import { ContactLink } from '../../components/ContactLink';
 import { ButtonLink } from '../../components/ui';
 import { thumbUrl } from '../../compartments';
 import { KEPLER_TEXT, MAKING_TEXT, POD_069_TEXT } from '../../content/pages';
 import { art } from '../../lib/art';
 import { useAuth } from '../../lib/auth';
-import { CONTACT_EMAIL, INSTAGRAM, OPERATOR, YOUTUBE } from '../../lib/site';
+import { INSTAGRAM, OPERATOR, YOUTUBE } from '../../lib/site';
 import { posterSmallUrl, posterUrl } from '../../pass/theme';
 
 const STORY = { to: '/story', name: 'The story so far', note: 'Every episode, in words', picture: art('/img/pod_shaft.webp') };
@@ -57,7 +58,6 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
     {children}
   </a>
 );
-const Email = () => (CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : <Out href={INSTAGRAM}>@storiesbykyro on Instagram</Out>);
 
 export function About() {
   return (
@@ -105,7 +105,7 @@ export function Contact() {
       <Article title="Contact" written={{ lead: 'A person reads these. Pick the right place and you’ll get an answer sooner.', sections: [] }}>
         <h2>By email</h2>
         <p>
-          Write to <Email />.
+          Write to <ContactLink />.
         </p>
         <ul>
           <li>Your account: you can’t log in, a code never arrives, or something on your boarding pass is wrong. Tell us your username. Never send us your password or a code.</li>

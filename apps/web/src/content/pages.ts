@@ -123,7 +123,7 @@ export const MAKING_TEXT: Written = {
       ],
     },
     {
-      title: 'Holding a seat for two minutes',
+      title: 'Holding a seat for ten minutes',
       text: [
         'The booking works like a ticket shop. When you tap a bed, it is held for you for ten minutes and nobody else can take it. If you confirm the code in your email, it’s yours. If you wander off, it goes back. Two people can never get the same bed, and an automatic test checks that before every update.',
         'The boarding pass is drawn by your own browser. The same drawing is used for the picture on the page and for the tall one you can share, so the two can’t end up different. The little code in the corner opens a page that offers your friend the free bed closest to yours.',

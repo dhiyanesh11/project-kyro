@@ -2,15 +2,28 @@ import { z } from 'zod';
 import { DEPARTMENT_SLUGS, SPOTS, TOTAL_PODS } from './canon.js';
 import { isBlockedName } from './moderation.js';
 
+/** People type their name the way they write it elsewhere: "@_asha_". The @ is not part of it. */
+const withoutAt = (v: string) => v.replace(/^@/, '');
+
+/**
+ * The same names Instagram allows, so people can use the one they already have: letters, numbers, _ and .
+ * anywhere, except a dot at either end or two dots in a row.
+ */
 export const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .min(3, 'At least 3 characters')
-  .max(20, 'At most 20 characters')
-  .regex(/^[a-z][a-z0-9_.]*$/, 'Start with a letter; use letters, numbers, _ or .')
-  .refine((v) => !/[._]{2}/.test(v) && !/[._]$/.test(v), 'No double or trailing . or _')
-  .refine((v) => !isBlockedName(v), 'That username is not available');
+  .transform(withoutAt)
+  .pipe(
+    z
+      .string()
+      .min(3, 'At least 3 characters')
+      .max(20, 'At most 20 characters')
+      .regex(/^[a-z0-9_.]+$/, 'Use only letters, numbers, _ and .')
+      .refine((v) => !/^\.|\.$|\.\./.test(v), 'A dot can’t be first, last or twice in a row')
+      .refine((v) => /[a-z0-9]/.test(v), 'Add a letter or a number')
+      .refine((v) => !isBlockedName(v), 'That username is not available'),
+  );
 
 export const emailSchema = z.string().trim().toLowerCase().max(254).email('Enter a valid email');
 
@@ -49,7 +62,7 @@ export const signupSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  identifier: z.string().trim().toLowerCase().min(3).max(254),
+  identifier: z.string().trim().toLowerCase().min(3).max(254).transform(withoutAt),
   password: z.string().min(1).max(128),
   turnstileToken: z.string().max(4096).optional(),
 });

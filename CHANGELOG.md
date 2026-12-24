@@ -1,5 +1,11 @@
 # Changes
 
+## 24 December 2026, usernames people already have
+
+- **Underscores and numbers anywhere:** `_asha`, `asha_`, `a__b` and `9lives` were refused. They work now, as on Instagram. A dot still can't be first, last or doubled.
+- **A typed @** in front of the name is dropped, at sign-up and at log-in.
+- Rules: `usernameSchema` in `packages/shared/src/schemas.ts`.
+
 ## 24 December 2026, choose a pod by its number
 
 - **Booking starts with a number box.** It holds a random free pod, and people can type any number from 1 to 100,000. The page says at once if it's free, and offers the closest free one if it isn't.

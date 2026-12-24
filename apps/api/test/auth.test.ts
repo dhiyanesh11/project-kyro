@@ -71,6 +71,24 @@ describe('signup books a seat and confirms it by email code', () => {
     expect(t.ctx.db.prepare("SELECT COUNT(*) FROM pods WHERE status = 'claimed'").pluck().get()).toBe(1);
   });
 
+  it('takes the usernames people already have: underscores and numbers anywhere, and a typed @', async () => {
+    const { usernameSchema } = await import('@ark/shared/schemas');
+    const ok = (v: string) => usernameSchema.safeParse(v).success;
+    for (const name of ['_asha', 'asha_', '_asha_', '__asha__', 'a__b', '9lives', '007', 'a.b_c', '_.a', '@_Asha_ ']) expect(ok(name), name).toBe(true);
+    for (const name of ['.asha', 'asha.', 'a..b', '___', '_._', 'ab', 'a b', 'a-b', 'asha!', '_admin', '__kyro__', 'x'.repeat(21)]) expect(ok(name), name).toBe(false);
+
+    const b = new Browser(t.app);
+    const res = await b.request('POST', '/api/v1/auth/signup', await signupBody(b, '@_Asha__07_', 'asha07@y.com'));
+    expect(res.statusCode).toBe(200);
+    const done = await b.request('POST', '/api/v1/auth/otp/verify', { challengeId: res.json().challengeId, code: t.mailer.lastCode() });
+    expect(done.json().user.username).toBe('_asha__07_');
+    await b.request('POST', '/api/v1/auth/logout');
+    for (const identifier of ['_asha__07_', '@_Asha__07_']) {
+      const login = await b.request('POST', '/api/v1/auth/login', { identifier, password: base.password });
+      expect(login.json().user?.username, identifier).toBe('_asha__07_');
+    }
+  });
+
   it('rejects taken usernames, missing terms, seats held by another browser, under-13s and blocked names', async () => {
     const b = new Browser(t.app);
     const taken = await b.request('POST', '/api/v1/auth/signup', await signupBody(b, 'pilot.one', 'x@y.com'));

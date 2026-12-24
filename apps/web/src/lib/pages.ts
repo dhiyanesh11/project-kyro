@@ -31,7 +31,7 @@ const room = (slug: string) => `/img/og/${slug}.jpg`;
 
 /** Every address on the site. The build writes one HTML file for each, so shared links show the right title and picture. */
 export const PAGES: readonly PageInfo[] = [
-  { path: '/', title: `${NAME}: book a bed on the ship to Kepler-452b`, description: 'Explore a colony spaceship in 3D, in your browser. Book one of 100,000 sleep pods, get a boarding pass and join the crew of the @storiesbykyro story. Free.' },
+  { path: '/', title: `${NAME} (Ark100K): book a bed on the ship to Kepler-452b`, description: 'Ark100K is a colony spaceship you can explore in 3D in your browser. Book one of 100,000 sleep pods, get a boarding pass and join the @storiesbykyro story. Free.' },
   { path: '/ship', title: `Visit the ship | ${NAME}`, description: 'Circle the ARK-100K on its launch pad, look through the hull and step inside nine rooms.', tool: true },
   { path: '/book', title: `Book your pod | ${NAME}`, description: 'Choose a sleep pod on the hull. We hold it for ten minutes while you make your account.', tool: true },
   { path: '/specs', title: `Inside the ${NAME}: layout, rooms and engines`, description: 'The ARK-100K from the glass nose to five engines: what each part does, how it is laid out inside and where you can go.' },
@@ -44,7 +44,7 @@ export const PAGES: readonly PageInfo[] = [
   { path: '/pod-069', title: `Pod 069: what we know | ${NAME}`, description: 'One bed on the ship was welded shut from the outside, and something in it has a heartbeat. Everything known so far.', article: true, image: room('pod069') },
   { path: '/kepler-452b', title: `Kepler-452b: distance, size, and is it real? | ${NAME}`, description: 'How Kepler-452b was found, what it might be like, how far away it is, and why some astronomers aren’t sure it exists.', article: true, image: room('observation') },
   { path: '/making', title: `How we built a 3D spaceship for the browser | ${NAME}`, description: 'A 3D spaceship made of Python scripts in Blender and three.js, with light calculated in advance so it runs on a phone.', article: true, image: room('engine') },
-  { path: '/about', title: `About | ${NAME}`, description: 'ARK-100K is the home of an animated story by @storiesbykyro. What this site is, what it isn’t, who makes it and how it treats its passengers.' },
+  { path: '/about', title: `About ${NAME} (Ark100K): what it is and who makes it`, description: 'Ark100K is the home of an animated story by @storiesbykyro. What this site is, what it isn’t, who makes it and how it treats its passengers.' },
   { path: '/contact', title: `Contact | ${NAME}`, description: 'How to reach the people behind ARK-100K about your account, your data or anything that is broken.' },
   { path: '/privacy', title: `Privacy | ${NAME}`, description: 'What ARK-100K stores about you, why, for how long, and how to delete it.' },
   { path: '/terms', title: `Terms | ${NAME}`, description: 'The rules of the ship: one free pod for each person, what your name can be, what you may share and what we can’t promise.' },

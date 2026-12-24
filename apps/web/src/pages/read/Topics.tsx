@@ -63,9 +63,9 @@ export function About() {
   return (
     <>
       <Article
-        title="About this site"
+        title="About ARK-100K"
         written={{
-          lead: 'ARK-100K is the home of an animated story about a spaceship that can’t leave until a hundred thousand people are on board.',
+          lead: 'ARK-100K, or Ark100K if you type it in one go, is the home of an animated story about a spaceship that can’t leave until a hundred thousand people are on board.',
           sections: [
             {
               title: 'What it is',

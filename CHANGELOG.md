@@ -1,5 +1,12 @@
 # Changes
 
+## 24 December 2026, found by name
+
+- **The name as people type it.** "Ark100K" is now in the home page's title, description and text, on the About page, and in the data for search engines (`SPELLINGS` in `build/site.ts`).
+- **Home:** the headline names the ship, and a short "What is ARK-100K?" sits near the end.
+- **Bing, Yandex and others** are told about changed pages after every website release (`scripts/indexnow.mjs`). Google doesn't take part in that: it reads the sitemap.
+- **Part 1** links to its own video. Add `youtube` in `content/episodes.ts` for the next ones.
+
 ## 24 December 2026, places for ads
 
 Nothing shows, and the home page keeps its full first screen, until the AdSense slots are set.

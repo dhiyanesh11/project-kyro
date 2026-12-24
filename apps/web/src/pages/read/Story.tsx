@@ -69,7 +69,7 @@ export default function Story() {
     <>
       <Article title={e.title} written={text} ad="end" picture={<img src={pictureOf(e)} alt={`A scene from part ${e.day} of the ARK-100K story`} width={720} height={1280} />}>
         <div className={a.actions}>
-          <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">
+          <a href={e.youtube ? `https://www.youtube.com/shorts/${e.youtube}` : YOUTUBE} target="_blank" rel="noopener noreferrer">
             Watch it on YouTube
           </a>
         </div>

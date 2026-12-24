@@ -116,3 +116,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy apps/web/dist --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
+      # The website is live by now, so a problem here doesn't fail the release.
+      - name: Tell search engines which pages changed
+        continue-on-error: true
+        run: node scripts/indexnow.mjs
+        env:
+          SITE: ${{ vars.VITE_SITE_URL }}

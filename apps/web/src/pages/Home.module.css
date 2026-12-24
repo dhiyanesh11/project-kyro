@@ -39,6 +39,10 @@
 .steps li::before { content: counter(step); grid-row: span 2; font: 800 3.7rem/0.82 var(--font-title); color: var(--gold); }
 .steps strong { font: 700 1.05rem/1.3 var(--font-body); color: var(--hull); }
 .steps span { max-width: 46ch; color: var(--text-dim); font-size: 0.96rem; }
+.what { display: grid; gap: 22px clamp(24px, 4vw, 48px); margin-top: 22px; }
+.what h3 { margin-bottom: 6px; }
+.what p { max-width: 52ch; }
+@media (min-width: 760px) { .what { grid-template-columns: 1.4fr 1.2fr 1fr; } }
 .recent { margin: 26px 0 0; font-size: 0.94rem; }
 .recent b { color: var(--hull); }
 

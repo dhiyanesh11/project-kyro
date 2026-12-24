@@ -6,6 +6,8 @@ export interface Episode {
   summary: string;
   /** Picture in public/img. */
   picture: string;
+  /** The video's id on YouTube, once it is there. */
+  youtube?: string;
 }
 
 /** One per video. For a new one: add it here, and its text in story.ts. */
@@ -16,6 +18,7 @@ export const EPISODES: readonly Episode[] = [
     title: 'A hundred thousand empty beds',
     summary: 'A colony ship is standing on the pad with nobody in it. It needs a hundred thousand people. One of its beds is already taken.',
     picture: 'pod_shaft',
+    youtube: 'nB7dwuNnnjk',
   },
   {
     slug: 'part-2',

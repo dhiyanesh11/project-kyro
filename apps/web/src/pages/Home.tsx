@@ -30,8 +30,8 @@ export default function Home() {
           <img className={s.heroArt} src={art('/ship/hero.webp')} alt="The ARK-100K on its launch pad at night" width={1920} height={1080} fetchPriority="high" />
         </picture>
         <div className={`container ${s.heroInner}`}>
-          <h1>There’s a bed on this ship for you</h1>
-          <p className={s.lead}>Book a sleep pod on the ARK-100K. When it’s ready to go, it leaves for Kepler-452b.</p>
+          <h1>Your bed on the ARK-100K</h1>
+          <p className={s.lead}>Book a sleep pod on a colony ship. When it’s ready to go, it leaves for Kepler-452b.</p>
           <div className={s.ctas}>
             <ButtonLink to={user?.pod ? '/me' : '/book'}>{user?.pod ? 'My boarding pass' : 'Book your pod'}</ButtonLink>
             <ButtonLink to="/ship" variant="cyan">
@@ -137,6 +137,24 @@ export default function Home() {
               </ButtonLink>
             </>
           )}
+        </div>
+      </section>
+
+      <section className="section container">
+        <h2>What is ARK-100K?</h2>
+        <div className={s.what}>
+          <div>
+            <h3>A story and a ship</h3>
+            <p>ARK-100K is an animated story by @storiesbykyro about a colony ship that won’t leave until all of its beds are taken. This site is the ship: you can walk through it in 3D and book a bed. <Link to="/about">More about ARK-100K</Link></p>
+          </div>
+          <div>
+            <h3>The name</h3>
+            <p>An ark with 100,000 beds. It’s also written Ark100K, ARK 100K or ark100k, and the address is the same: ark100k.space.</p>
+          </div>
+          <div>
+            <h3>The price</h3>
+            <p>Nothing. One free pod for each person, and nothing on board is for sale.</p>
+          </div>
         </div>
       </section>
 

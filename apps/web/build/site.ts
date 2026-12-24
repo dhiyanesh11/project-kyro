@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { build, type Plugin, type ResolvedConfig } from 'vite';
+import { EPISODES } from '../src/content/episodes';
 import { NOT_FOUND, OPENED, PAGES, type PageInfo, parentOf } from '../src/lib/pages';
 import { adsWorker, cspFor, headersFile } from './headers';
 
@@ -38,13 +39,21 @@ export function hashArt(...dirs: string[]): string {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+/** How people type the name. The first one is what search engines should show. */
+const SPELLINGS = ['Ark100K', 'ark100k', 'ARK 100K', 'ark100k.space'];
+
 const MAKER = { '@type': 'Organization', name: 'storiesbykyro', sameAs: ['https://www.youtube.com/@storiesbykyro', 'https://www.instagram.com/storiesbykyro/'] };
 
 /** The page once more, for search engines: what it is, who made it, when it changed and where it sits on the site. */
 function describe(p: PageInfo, o: SiteOptions, url: string, image: string): object[] {
   const org = { ...MAKER, '@id': `${o.siteUrl}/#maker`, url: `${o.siteUrl}/about`, logo: `${o.siteUrl}/icon-512.png` };
   if (p.path === '/') {
-    return [org, { '@type': 'WebSite', '@id': `${o.siteUrl}/#site`, url: `${o.siteUrl}/`, name: 'ARK-100K', alternateName: ['ARK 100K', 'ark100k.space'], description: p.description, inLanguage: 'en', publisher: { '@id': org['@id'] } }];
+    const story = {
+      '@type': 'CreativeWorkSeries', '@id': `${o.siteUrl}/#story`, name: 'ARK-100K', alternateName: SPELLINGS, url: `${o.siteUrl}/story`, genre: 'Science fiction', inLanguage: 'en', image, author: { '@id': org['@id'] },
+      description: 'An animated story about a colony ship that can’t leave until 100,000 people are on board.',
+      hasPart: EPISODES.map((e) => ({ '@type': 'CreativeWork', name: e.title, position: e.day, description: e.summary, url: `${o.siteUrl}/story/${e.slug}`, ...(e.youtube && { sameAs: `https://www.youtube.com/shorts/${e.youtube}` }) })),
+    };
+    return [org, { '@type': 'WebSite', '@id': `${o.siteUrl}/#site`, url: `${o.siteUrl}/`, name: 'ARK-100K', alternateName: SPELLINGS, description: p.description, inLanguage: 'en', publisher: { '@id': org['@id'] }, about: { '@id': story['@id'] } }, story];
   }
   const short = (title: string) => title.replace(/ \| ARK-100K$/, '');
   const up = parentOf(p.path);

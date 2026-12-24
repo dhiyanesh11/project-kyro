@@ -50,7 +50,7 @@ Needed for a deploy: `VITE_SITE_URL`, `VITE_API_URL`, `VITE_CONTACT_EMAIL`, `VIT
 
 Optional: `VITE_OPERATOR_NAME`, `VITE_GOOGLE_SEARCH_CODE` (Google Search Console's code, from its "HTML tag" method), `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_HOME_TOP`, `VITE_ADSENSE_SLOT_HOME_BOTTOM`, `VITE_ADSENSE_SLOT_READ`
 
-`VITE_ADSENSE_CLIENT` (your `ca-pub-…` id) can be set before you apply. It writes `ads.txt` and puts Google's ownership tag on every page. Leave the three slots empty until Google approves the site: ads start when a slot is set.
+`VITE_ADSENSE_CLIENT` (your `ca-pub-…` id) is already filled in, in `.github/workflows/deploy.yml`. It writes `ads.txt` and puts Google's ownership tag on every page. Leave the three slots empty until Google approves the site: ads start when a slot is set.
 
 ## Backups and tunnel (server only: `infra/.env`)
 

@@ -1,5 +1,13 @@
-/* Fixed height before anything loads, so the page never jumps. */
-.wrap { width: min(100% - 32px, 970px); margin: 28px auto; }
-.label { display: block; margin-bottom: 6px; font-size: 0.75rem; color: var(--text-dim); }
-.box { min-height: 110px; display: grid; background: var(--deck); overflow: hidden; }
-@media (max-width: 760px) { .box { min-height: 250px; } }
+/* Wide gaps on both sides: nobody should hit an ad when they meant a button. */
+.wrap { display: grid; justify-items: center; width: min(100% - 32px, 970px); margin: 56px auto; }
+.label { margin-bottom: 8px; font-size: 0.75rem; line-height: 1.2; color: var(--text-dim); }
+/* Under the ship: close to the bottom edge of the first screen. */
+.first { margin-block: 20px 24px; }
+/* Inside a text: on the text's left edge, set off by its own space. */
+.read { justify-items: start; width: 100%; margin: 48px 0; }
+@media (max-width: 559px) { .read { justify-items: center; } }
+.blank { visibility: hidden; }
+.preview { border: 1px dashed var(--text-dim); }
+/* Too narrow for an ad: no label and no gap either. */
+@media (max-width: 351px) { .wrap:not(.read) { display: none; } }
+@media (max-width: 331px) { .read { display: none; } }

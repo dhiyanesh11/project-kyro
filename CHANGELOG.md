@@ -1,5 +1,15 @@
 # Changes
 
+## 24 December 2026, places for ads
+
+Nothing shows, and the home page keeps its full first screen, until the AdSense slots are set.
+- **Home page:** one at the bottom of the first screen, one after the rooms and one after the story.
+- **Written pages:** one between two sections and one at the end. The story pages have only the last one.
+- **The ship** and **Crew:** one below the text.
+- **No ads** on the 3D views, booking, log-in, your pod, boarding passes, About, Contact, Privacy and Terms.
+- **Fixed sizes.** Nothing moves when an ad loads. A place without an ad closes.
+- See the places on your own computer: `VITE_ADS_PREVIEW=1`.
+
 ## 24 December 2026, search engines
 
 - **Titles and descriptions** say what people search for, such as "How long would it take to get to Kepler-452b?".

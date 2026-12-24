@@ -28,7 +28,7 @@ export default defineConfig(({ command, mode }) => {
     siteUrl: (env.VITE_SITE_URL || (onVercel && process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/+$/, ''),
     apiUrl: env.VITE_API_URL ?? '',
     adClient: env.VITE_ADSENSE_CLIENT ?? '',
-    ads: !!env.VITE_ADSENSE_CLIENT && !!(env.VITE_ADSENSE_SLOT_HOME_TOP || env.VITE_ADSENSE_SLOT_HOME_BOTTOM),
+    ads: !!env.VITE_ADSENSE_CLIENT && !!(env.VITE_ADSENSE_SLOT_HOME_TOP || env.VITE_ADSENSE_SLOT_HOME_BOTTOM || env.VITE_ADSENSE_SLOT_READ),
     searchCode: env.VITE_GOOGLE_SEARCH_CODE ?? '',
     artVersion,
     host: onVercel ? 'vercel' : 'cloudflare',

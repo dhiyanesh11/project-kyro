@@ -1,4 +1,5 @@
 import { formatPod } from '@ark/shared';
+import { AdSlot } from '../components/AdSlot';
 import { Reading } from '../components/Article';
 import { COUNT_FROM } from '../components/HudPill';
 import { JobGrid } from '../components/ShipInfo';
@@ -22,6 +23,7 @@ export default function Crew() {
       <JobGrid status={status} to={(job) => `/crew/${job}`} />
       <section className="section">
         <Reading of={CREW_TEXT} />
+        <AdSlot place="read" />
       </section>
       <section className={s.latest}>
         <div>

@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { formatPod } from '@ark/shared';
 import { Onward } from '../components/Article';
-import { AdSlot } from '../components/AdSlot';
+import { AdSlot, hasAd } from '../components/AdSlot';
 import { Cutaway } from '../components/Cutaway';
 import { JobGrid } from '../components/ShipInfo';
 import { WhenNear } from '../components/WhenNear';
@@ -12,7 +12,6 @@ import { TOPICS } from '../content/science';
 import { thumbUrl } from '../compartments';
 import { art } from '../lib/art';
 import { useAuth } from '../lib/auth';
-import { AD_SLOTS } from '../lib/site';
 import { useShipStatus } from '../lib/useShipStatus';
 import { posterUrl } from '../pass/theme';
 import s from './Home.module.css';
@@ -25,7 +24,7 @@ export default function Home() {
 
   return (
     <>
-      <section className={s.hero}>
+      <section className={`${s.hero} ${hasAd('first') ? s.heroAd : ''}`}>
         <picture>
           <source media="(max-width: 640px)" srcSet={art('/ship/hero_tall.webp')} />
           <img className={s.heroArt} src={art('/ship/hero.webp')} alt="The ARK-100K on its launch pad at night" width={1920} height={1080} fetchPriority="high" />
@@ -42,13 +41,15 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot slot={AD_SLOTS.homeTop} place="top" />
+      <AdSlot place="first" />
 
       <section className="section container">
         <h2>Look inside before you book</h2>
         <p>Nine rooms, from the bridge in the nose down to the engines. Pick one and step inside.</p>
         <Cutaway />
       </section>
+
+      <AdSlot place="home" />
 
       <section className={s.band}>
         <div className={`container ${s.booking}`}>
@@ -115,6 +116,8 @@ export default function Home() {
         </ol>
       </section>
 
+      <AdSlot place="home" />
+
       <section className="section container">
         <h2>Everyone aboard has a job</h2>
         <p>{user?.pod ? 'You have yours. These are the people you’ll work with.' : 'Tap the one you want and book with it.'} {!user?.pod && <Link to="/crew">Read what each job is like</Link>}</p>
@@ -138,8 +141,6 @@ export default function Home() {
       </section>
 
       <Onward title="Could any of this really work?" links={TOPICS.map((t) => ({ to: `/science/${t.slug}`, name: t.title, note: t.summary, picture: thumbUrl(t.room) }))} />
-
-      <AdSlot slot={AD_SLOTS.homeBottom} place="bottom" />
     </>
   );
 }

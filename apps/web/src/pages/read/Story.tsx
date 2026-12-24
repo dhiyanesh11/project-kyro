@@ -25,6 +25,7 @@ export function StoryIndex() {
     <>
       <Article
         title="The story so far"
+        ad="end"
         written={{
           lead: 'The ARK-100K is told in short animated videos. Each one is a day on the ship. Here they are in words, for when you want to read instead of watch.',
           sections: [
@@ -66,7 +67,7 @@ export default function Story() {
   if (!e || !text) return <NotFound />;
   return (
     <>
-      <Article title={e.title} written={text} picture={<img src={pictureOf(e)} alt={`A scene from part ${e.day} of the ARK-100K story`} width={720} height={1280} />}>
+      <Article title={e.title} written={text} ad="end" picture={<img src={pictureOf(e)} alt={`A scene from part ${e.day} of the ARK-100K story`} width={720} height={1280} />}>
         <div className={a.actions}>
           <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">
             Watch it on YouTube

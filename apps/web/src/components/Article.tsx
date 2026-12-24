@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import type { Section, Written } from '../content/types';
 import { longDate, OPENED, pageInfo, parentOf } from '../lib/pages';
 import p from '../pages/Page.module.css';
+import { AdSlot } from './AdSlot';
 import s from './Article.module.css';
 
 /** Turns [text](/address) into links. Everything else is plain text. */
@@ -74,8 +75,16 @@ export const Reading = ({ of }: { of: readonly Section[] }) => (
   </div>
 );
 
-/** A written page: title, a lead, a few short sections. */
-export function Article({ id, title, written, picture, children }: { id?: string; title: string; written: Written; picture?: ReactNode; children?: ReactNode }) {
+const count = (w: Written) => w.sections.reduce((n, x) => n + x.text.join(' ').split(' ').length, 0);
+
+/**
+ * A written page: title, a lead, a few short sections.
+ * Places for ads: long pages have one between two sections and one at the end. `ad="end"` keeps only the
+ * last one, for a story nobody should interrupt. Short pages, such as About, have none.
+ */
+export function Article({ id, title, written, picture, ad, children }: { id?: string; title: string; written: Written; picture?: ReactNode; ad?: 'end'; children?: ReactNode }) {
+  const long = count(written) >= 300;
+  const half = long && !ad ? Math.max(1, Math.floor(written.sections.length / 2)) : written.sections.length;
   const { pathname } = useLocation();
   const info = pageInfo(pathname);
   const up = parentOf(info.path);
@@ -99,8 +108,11 @@ export function Article({ id, title, written, picture, children }: { id?: string
       </header>
       {picture && <div className={s.picture}>{picture}</div>}
       <div className={s.body}>
-        <Sections of={written.sections} />
+        <Sections of={written.sections.slice(0, half)} />
+        {long && !ad && <AdSlot key={`${title} 1`} place="read" />}
+        <Sections of={written.sections.slice(half)} />
         {children}
+        {(long || ad) && <AdSlot key={`${title} 2`} place="read" />}
       </div>
     </article>
   );

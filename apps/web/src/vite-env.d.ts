@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_SLOT_HOME_TOP?: string;
   readonly VITE_ADSENSE_SLOT_HOME_BOTTOM?: string;
+  readonly VITE_ADSENSE_SLOT_READ?: string;
+  readonly VITE_ADS_PREVIEW?: string;
 }
 
 /** Set by vite.config.ts: changes whenever a picture, room or model does. */

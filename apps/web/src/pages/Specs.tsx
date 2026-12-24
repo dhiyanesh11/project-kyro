@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { AdSlot } from '../components/AdSlot';
 import { Reading } from '../components/Article';
 import { ButtonLink } from '../components/ui';
 import { COMPARTMENTS } from '../compartments';
@@ -54,6 +55,7 @@ export default function Specs() {
 
       <section className="section">
         <Reading of={SHIP_TEXT} />
+        <AdSlot place="read" />
         <h2 className={s.roomsTitle}>The nine rooms</h2>
         <ul className={s.rooms}>
           {COMPARTMENTS.map((c) => (

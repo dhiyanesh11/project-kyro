@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { Written } from '../content/types';
+import type { Section, Written } from '../content/types';
+import p from '../pages/Page.module.css';
 import s from './Article.module.css';
 
 /** Turns [text](/address) into links. Everything else is plain text. */
@@ -20,6 +21,58 @@ function Words({ children }: { children: string }) {
   });
 }
 
+function Table({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <div className={p.tableWrap}>
+      <table className={p.specTable}>
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, ...cells]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              {cells.map((c, i) => (
+                <td key={head[i + 1]} data-label={head[i + 1]}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The text of a written page. Also used on its own, on pages that are mostly pictures. */
+export function Sections({ of }: { of: readonly Section[] }) {
+  return of.map((x) => (
+    <section key={x.title}>
+      <h2>{x.title}</h2>
+      {x.text.map((t) => (
+        <p key={t.slice(0, 40)}>
+          <Words>{t}</Words>
+        </p>
+      ))}
+      {x.table && <Table {...x.table} />}
+    </section>
+  ));
+}
+
+/** Written text below a page of pictures. */
+export const Reading = ({ of }: { of: readonly Section[] }) => (
+  <div className={s.body}>
+    <Sections of={of} />
+  </div>
+);
+
 /** A written page: title, a lead, a few short sections. */
 export function Article({ id, title, kicker, written, picture, children }: { id?: string; title: string; kicker?: string; written: Written; picture?: ReactNode; children?: ReactNode }) {
   return (
@@ -31,16 +84,7 @@ export function Article({ id, title, kicker, written, picture, children }: { id?
       </header>
       {picture && <div className={s.picture}>{picture}</div>}
       <div className={s.body}>
-        {written.sections.map((x) => (
-          <section key={x.title}>
-            <h2>{x.title}</h2>
-            {x.text.map((t) => (
-              <p key={t.slice(0, 40)}>
-                <Words>{t}</Words>
-              </p>
-            ))}
-          </section>
-        ))}
+        <Sections of={written.sections} />
         {children}
       </div>
     </article>

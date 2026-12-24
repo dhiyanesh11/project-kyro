@@ -174,7 +174,7 @@ export const ROOM_TEXT: Record<string, Written> = {
         title: 'Why it’s pink',
         text: [
           'The first thing people ask about is the colour. Plants use red and blue light best and send most of the green back, which is why they look green to us. Lamps that skip the green save power, and red and blue together look pink to a human eye. After ten minutes in here the corridor outside seems strangely yellow.',
-          'Real growers do the same thing under lamps on Earth, and astronauts have grown lettuce this way on the International Space Station. The garden is one of the parts of the ship that is closest to something that already exists.',
+          'Real growers do the same thing under lamps on Earth, and astronauts have grown lettuce this way on the International Space Station. The garden is one of the parts of the ship that is closest to something that already exists. If you want the details, read [how dinner is grown in space](/science/food).',
         ],
       },
       {

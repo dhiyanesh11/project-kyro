@@ -1,6 +1,10 @@
 import type { CSSProperties } from 'react';
+import { Reading } from '../components/Article';
 import { ButtonLink } from '../components/ui';
+import { COMPARTMENTS } from '../compartments';
+import { SHIP_TEXT } from '../content/overview';
 import { art } from '../lib/art';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { YOUTUBE } from '../lib/site';
 import { FACTS, PARTS, STILLS } from './specsData';
@@ -46,6 +50,21 @@ export default function Specs() {
             {user?.pod ? 'My boarding pass' : 'Book your pod'}
           </ButtonLink>
         </div>
+      </section>
+
+      <section className="section">
+        <Reading of={SHIP_TEXT} />
+        <h2 className={s.roomsTitle}>The nine rooms</h2>
+        <ul className={s.rooms}>
+          {COMPARTMENTS.map((c) => (
+            <li key={c.slug}>
+              <Link to={`/ship/rooms/${c.slug}`}>
+                <strong>{c.title}</strong>
+                {c.subtitle}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="section">

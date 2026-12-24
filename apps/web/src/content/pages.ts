@@ -82,7 +82,7 @@ export const KEPLER_TEXT: Written = {
       title: 'How far is that?',
       text: [
         'In 2015 the distance was given as about 1,400 light-years. Newer measurements of the star put it closer to 1,800. Either way, the light that reaches us tonight left before there were printed books in Europe.',
-        'The fastest way to feel the distance is to try to travel it. New Horizons, the probe that flew past Pluto, moves at about 59,000 kilometres an hour. At that speed the shorter estimate would take more than 25 million years. No ship that anyone knows how to build could make this trip with living people on board, asleep or awake. How the ARK does it is one of the things we made up.',
+        'The fastest way to feel the distance is to try to travel it. New Horizons, the probe that flew past Pluto, moves at about 59,000 kilometres an hour. At that speed the shorter estimate would take more than 25 million years. No ship that anyone knows how to build could make this trip with living people on board, asleep or awake. How the ARK does it is one of the things we made up. There is a whole page on [how long the trip would really take](/science/distance).',
         'You can look in the right direction, though. The star is in the constellation Cygnus, the swan, which is high in the evening sky in summer from the northern half of the world. You won’t see it without a large telescope. The [observation deck](/ship/rooms/observation) has a gold mark in the floor that shows where it is.',
       ],
     },

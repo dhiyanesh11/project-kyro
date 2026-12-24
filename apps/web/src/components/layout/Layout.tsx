@@ -38,6 +38,7 @@ export function Layout() {
             <NavLink to="/ship">Visit</NavLink>
             {!user?.pod && <NavLink to="/book">Book</NavLink>}
             <NavLink to="/story">Story</NavLink>
+            <NavLink to="/science">Science</NavLink>
             <NavLink to="/specs">The ship</NavLink>
             <NavLink to="/crew">Crew</NavLink>
           </nav>
@@ -80,6 +81,7 @@ export function Footer() {
           <Link to="/story">The story so far</Link>
           <Link to="/pod-069">Pod 069</Link>
           <Link to="/kepler-452b">Kepler-452b</Link>
+          <Link to="/science">The real science</Link>
           <Link to="/making">How it was built</Link>
         </nav>
         <nav aria-label="Watch the story">

@@ -38,6 +38,8 @@ export const PAGES_WITH_MENU: readonly Route[] = [
   page('/crew/:slug', () => import('./pages/read/Job')),
   page('/story', () => import('./pages/read/Story').then((m) => ({ default: m.StoryIndex }))),
   page('/story/:slug', () => import('./pages/read/Story')),
+  page('/science', () => import('./pages/read/Science').then((m) => ({ default: m.ScienceIndex }))),
+  page('/science/:slug', () => import('./pages/read/Science')),
   topic('/pod-069', 'Pod069'),
   topic('/kepler-452b', 'Kepler'),
   topic('/making', 'Making'),

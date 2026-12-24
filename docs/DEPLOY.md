@@ -103,8 +103,8 @@ In `~/ark100k/infra`, with `dc="docker compose -f docker-compose.prod.yml"`:
 New server after a loss: steps 2 and 5, release once, then `bash server/restore.sh`.
 
 ## 11. Ads
-1. Apply to AdSense once the site is live and has visitors.
-2. When approved, copy `apps/web/public/ads.txt.example` to `ads.txt` with your publisher id, and set the three `VITE_ADSENSE_…` variables.
+1. Add the site in AdSense (use the account you already have for YouTube, if there is one). Set `VITE_ADSENSE_CLIENT` to your `ca-pub-…` id and deploy. The build writes `ads.txt` and the ownership tag, so AdSense can verify the site either way. No ads show yet.
+2. When approved, make two ad units, set `VITE_ADSENSE_SLOT_HOME_TOP` and `VITE_ADSENSE_SLOT_HOME_BOTTOM`, and deploy again.
 3. With ads on, every page view passes through a small Cloudflare function, because Google only supports that kind of security policy. The free plan covers 100,000 a day.
 4. Visitors from the EU, UK and Switzerland must be asked for consent first: turn on Google's own consent message in AdSense → Privacy & messaging.
 5. Ads stay non-personalised, because under-18s use the site.

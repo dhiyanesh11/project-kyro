@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { MIN_ACCOUNT_AGE } from '@ark/shared';
 import { ContactLink } from '../components/ContactLink';
 import { ButtonLink } from '../components/ui';
-import { OPERATOR } from '../lib/site';
+import { ADS_ON, OPERATOR } from '../lib/site';
 import s from './Page.module.css';
 
 const UPDATED = '24 December 2026';
-const ADS_ON = !!import.meta.env.VITE_ADSENSE_CLIENT;
 
 function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (

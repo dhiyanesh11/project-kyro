@@ -9,14 +9,12 @@ import { ButtonLink } from '../components/ui';
 import { EPISODES } from '../content/episodes';
 import { art } from '../lib/art';
 import { useAuth } from '../lib/auth';
+import { AD_SLOTS } from '../lib/site';
 import { useShipStatus } from '../lib/useShipStatus';
 import { posterUrl } from '../pass/theme';
 import s from './Home.module.css';
 
 const SamplePass = lazy(() => import('../pass/SamplePass'));
-
-const AD_TOP = import.meta.env.VITE_ADSENSE_SLOT_HOME_TOP as string | undefined;
-const AD_BOTTOM = import.meta.env.VITE_ADSENSE_SLOT_HOME_BOTTOM as string | undefined;
 
 export default function Home() {
   const status = useShipStatus();
@@ -41,7 +39,7 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot slot={AD_TOP} place="top" />
+      <AdSlot slot={AD_SLOTS.homeTop} place="top" />
 
       <section className="section container">
         <h2>Look inside before you book</h2>
@@ -136,7 +134,7 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot slot={AD_BOTTOM} place="bottom" />
+      <AdSlot slot={AD_SLOTS.homeBottom} place="bottom" />
     </>
   );
 }

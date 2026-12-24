@@ -1,7 +1,9 @@
 import { formatPod } from '@ark/shared';
+import { Reading } from '../components/Article';
 import { COUNT_FROM } from '../components/HudPill';
 import { JobGrid } from '../components/ShipInfo';
 import { ButtonLink } from '../components/ui';
+import { CREW_TEXT } from '../content/overview';
 import { fmt } from '../lib/format';
 import { useAuth } from '../lib/auth';
 import { useShipStatus } from '../lib/useShipStatus';
@@ -18,6 +20,9 @@ export default function Crew() {
         <p>{onBoard >= COUNT_FROM ? `${fmt(onBoard)} people have a pod and a job on this ship.` : 'Boarding is open, and every job still needs people.'} Tap a job to read what it’s like. You only see the names of passengers who chose to show theirs.</p>
       </header>
       <JobGrid status={status} to={(job) => `/crew/${job}`} />
+      <section className="section">
+        <Reading of={CREW_TEXT} />
+      </section>
       <section className={s.latest}>
         <div>
           <h2>Latest to board</h2>

@@ -54,7 +54,7 @@ ${['/assets/*', ...art].map((p) => `${p}\n  Cache-Control: ${MONTHS}`).join('\n\
 
 /** Only used when ads are on: stamps a fresh one-time number on every page view. */
 export function adsWorker(csp: string, below: string[]): string {
-  return `// Written by the build because VITE_ADSENSE_CLIENT is set.
+  return `// Written by the build because VITE_ADSENSE_CLIENT and an ad slot are set.
 const CSP = ${JSON.stringify(csp)};
 // One page answers for every address below it: /p/500 is /p.
 const BELOW = ${JSON.stringify(below)};

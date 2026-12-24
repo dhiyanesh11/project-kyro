@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { AD_CLIENT as CLIENT } from '../lib/site';
 import s from './AdSlot.module.css';
 
 declare global {
@@ -7,7 +8,6 @@ declare global {
   }
 }
 
-const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT as string | undefined;
 let scriptRequested = false;
 
 function loadAdSense(client: string): void {
@@ -28,7 +28,7 @@ function loadAdSense(client: string): void {
  * it lazy-loads when near the viewport and never sits next to interactive 3D.
  * Nothing at all until VITE_ADSENSE_CLIENT and the slot are set, which happens after Google approves the site.
  */
-export function AdSlot({ slot, place }: { slot: string | undefined; place: 'top' | 'bottom' }) {
+export function AdSlot({ slot, place }: { slot: string; place: 'top' | 'bottom' }) {
   const ref = useRef<HTMLDivElement>(null);
   const pushed = useRef(false);
 

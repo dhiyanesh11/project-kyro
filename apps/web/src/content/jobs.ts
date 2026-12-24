@@ -52,7 +52,7 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
       {
         title: 'What you do',
         text: [
-          'Long sleep is hard on a body. When a passenger wakes, somebody has to check their heart, their breathing and whether they remember their own name. Most need an hour of warmth and something to drink. A few need more, and those are the ones you trained for.',
+          'Long sleep is hard on a body, and [real research](/science/sleep) agrees. When a passenger wakes, somebody has to check their heart, their breathing and whether they remember their own name. Most need an hour of warmth and something to drink. A few need more, and those are the ones you trained for.',
           'The [med bay](/ship/rooms/medbay) has five recovery beds, proper lamps, a cabinet with five years of medicine and a care robot called MED-7. The robot carries things and never gets tired. It doesn’t make decisions. You do.',
         ],
       },
@@ -94,7 +94,7 @@ export const JOB_TEXT: Record<string, Written & { room: string | null }> = {
         title: 'What you do',
         text: [
           'The [garden](/ship/rooms/garden) is a long hall under violet lamps. Tomatoes, corn, beans and lettuce grow in raised beds, and white towers along the side grow more greens with their roots hanging in mist. You sow, water, thin, tie up, pick and start again. A tray of lettuce takes nine days. Corn takes its time.',
-          'You are also part of the life support. Plants take in the air people breathe out and give back oxygen. A garden this size can’t do that for a hundred thousand people, but it helps, and it makes the air smell of something other than machine.',
+          'You are also part of the life support. Plants take in the air people breathe out and give back oxygen. A garden this size can’t do that for a hundred thousand people ([the sums are here](/science/food)), but it helps, and it makes the air smell of something other than machine.',
         ],
       },
       {

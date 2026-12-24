@@ -1,5 +1,12 @@
 # Changes
 
+## 24 December 2026, ready for AdSense
+
+- **Six science pages** under `/science`: sleeping for years, the distance, gravity, food, air and water, and how many people a colony needs. Each lists its sources and says what the story made up. They are in the menu and linked from the story, the rooms and the jobs.
+- **The ship, the crew and the story page** have proper text now, not only pictures.
+- **`/ship` and `/book`** stay out of search results. They are tools with hardly any words. Everything on them works as before.
+- **Publisher id:** setting `VITE_ADSENSE_CLIENT` writes `ads.txt` and puts Google's ownership tag on every page. Ads still wait for a slot id.
+
 ## 24 December 2026, bug fixes
 
 - **Pod lights:** 069 has a light of its own, so 068, 070 and the pods around them light up beside it. The other pods keep their place, give or take one light, except one group of 21 that traded places with them.

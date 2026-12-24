@@ -33,3 +33,11 @@
 .stills span { display: block; margin-top: 5px; color: var(--text-dim); font-size: 0.9rem; line-height: 1.45; }
 @media (min-width: 620px) { .stills { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 18px; } }
 @media (min-width: 900px) { .stills { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.roomsTitle { margin-top: 1.6em; }
+.rooms { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 28px; }
+.rooms a { display: block; min-height: 62px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--text-dim); font-size: 0.92rem; text-decoration: none; }
+.rooms strong { display: block; color: var(--hull); font-size: 1.02rem; }
+.rooms a:hover strong { color: var(--gold); }
+@media (min-width: 620px) { .rooms { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .rooms { grid-template-columns: 1fr 1fr 1fr; } }

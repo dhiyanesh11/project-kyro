@@ -11,7 +11,10 @@ export interface SiteOptions {
   /** https://ark.yourdomain.in, or '' for a local build. */
   siteUrl: string;
   apiUrl: string;
-  adsense: boolean;
+  /** ca-pub-…, or ''. Puts Google's ownership tag on every page and writes ads.txt. */
+  adClient: string;
+  /** Ad boxes are in use: needs the publisher id and at least one slot. */
+  ads: boolean;
   artVersion: string;
   /** Vercel reads its rules from vercel.json; Cloudflare Pages reads files in the build. */
   host: 'cloudflare' | 'vercel';
@@ -39,7 +42,8 @@ function head(p: PageInfo, o: SiteOptions): string {
   const lines = [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
-    p.private ? '<meta name="robots" content="noindex" />' : o.siteUrl && `<link rel="canonical" href="${esc(url)}" />`,
+    o.adClient && `<meta name="google-adsense-account" content="${esc(o.adClient)}" />`,
+    p.private || p.tool ? '<meta name="robots" content="noindex" />' : o.siteUrl && `<link rel="canonical" href="${esc(url)}" />`,
     '<meta property="og:type" content="website" />',
     '<meta property="og:site_name" content="ARK-100K" />',
     `<meta property="og:title" content="${esc(p.title)}" />`,
@@ -117,11 +121,14 @@ export function site(options: SiteOptions): Plugin {
       // Unknown addresses get this with a real 404 status, and the app shows its own message.
       write('404.html', fill(shell, NOT_FOUND, options));
 
-      const open = PAGES.filter((p) => !p.private);
+      const open = PAGES.filter((p) => !p.private && !p.tool);
       if (options.siteUrl) {
         write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((p) => `  <url><loc>${options.siteUrl}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
       }
       write('robots.txt', `User-agent: *\nAllow: /\n${options.siteUrl ? `\nSitemap: ${options.siteUrl}/sitemap.xml\n` : ''}`);
+
+      // Google's line for "this site is mine". The last part is Google's own id, the same for everyone.
+      if (options.adClient) write('ads.txt', `google.com, ${options.adClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 
       const below = PAGES.filter((p) => p.below);
       if (options.host === 'cloudflare') {
@@ -129,13 +136,13 @@ export function site(options: SiteOptions): Plugin {
         write('_redirects', below.map((p) => `${p.path}/* ${p.path} 200`).join('\n') + '\n');
 
         write('_headers', headersFile(options));
-        if (options.adsense) {
+        if (options.ads) {
           write('_worker.js', adsWorker(cspFor(options, 'NONCE'), below.map((p) => p.path)));
           write('_routes.json', JSON.stringify({ version: 1, include: PAGES.flatMap((p) => (p.below ? [p.path, `${p.path}/*`] : [p.path])), exclude: [] }));
         }
       }
-      for (const f of ['ads.txt.example', ...RETIRED]) rmSync(join(outDir, f), { force: true });
-      console.info(`\nSite ready for ${options.siteUrl || 'local use'}: ${PAGES.length} pages, API at ${options.apiUrl || 'the same address'}, ads ${options.adsense ? 'on' : 'off'}.`);
+      for (const f of RETIRED) rmSync(join(outDir, f), { force: true });
+      console.info(`\nSite ready for ${options.siteUrl || 'local use'}: ${PAGES.length} pages, API at ${options.apiUrl || 'the same address'}, publisher id ${options.adClient ? 'set' : 'not set'}, ads ${options.ads ? 'on' : 'off'}.`);
     },
   };
 }

@@ -15,6 +15,7 @@ function checkDeploy(env: Record<string, string>): void {
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.VITE_CONTACT_EMAIL ?? '')) problems.push('VITE_CONTACT_EMAIL is needed: the privacy page must say how to reach you');
   if (!env.VITE_TURNSTILE_SITE_KEY) problems.push('VITE_TURNSTILE_SITE_KEY is needed: without the human check, bots can use up your daily emails');
+  if (env.VITE_ADSENSE_CLIENT && !/^ca-pub-\d{16}$/.test(env.VITE_ADSENSE_CLIENT)) problems.push('VITE_ADSENSE_CLIENT should look like ca-pub-1234567890123456');
   if (problems.length) throw new Error(`Not ready to deploy:\n- ${problems.join('\n- ')}`);
 }
 
@@ -26,7 +27,8 @@ export default defineConfig(({ command, mode }) => {
   const options: SiteOptions = {
     siteUrl: (env.VITE_SITE_URL || (onVercel && process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/+$/, ''),
     apiUrl: env.VITE_API_URL ?? '',
-    adsense: !!env.VITE_ADSENSE_CLIENT,
+    adClient: env.VITE_ADSENSE_CLIENT ?? '',
+    ads: !!env.VITE_ADSENSE_CLIENT && !!(env.VITE_ADSENSE_SLOT_HOME_TOP || env.VITE_ADSENSE_SLOT_HOME_BOTTOM),
     artVersion,
     host: onVercel ? 'vercel' : 'cloudflare',
   };

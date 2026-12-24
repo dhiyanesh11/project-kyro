@@ -1,8 +1,9 @@
 import { useParams } from 'react-router-dom';
-import { Article, Onward } from '../../components/Article';
+import { Article, Onward, Sections } from '../../components/Article';
 import a from '../../components/Article.module.css';
 import { ButtonLink } from '../../components/ui';
 import { type Episode, EPISODES } from '../../content/episodes';
+import { STORY_RULES } from '../../content/overview';
 import { EPISODE_TEXT } from '../../content/story';
 import { art } from '../../lib/art';
 import { YOUTUBE } from '../../lib/site';
@@ -14,6 +15,7 @@ const pictureOf = (e: Episode) => art(`/img/${e.picture}.webp`);
 const links = EPISODES.map((e) => ({ to: `/story/${e.slug}`, name: e.title, note: e.summary, picture: pictureOf(e) }));
 const EXTRA = [
   { to: '/pod-069', name: 'Pod 069', note: 'Everything known about the sealed door', picture: posterSmallUrl('pod069') },
+  { to: '/science', name: 'The real science', note: 'What could work, what couldn’t, and what we made up', picture: art('/ship/rooms/thumb/garden.webp') },
   { to: '/kepler-452b', name: 'Kepler-452b', note: 'The real planet, and how sure we are that it exists', picture: art('/ship/rooms/thumb/observation.webp') },
 ];
 
@@ -49,6 +51,7 @@ export function StoryIndex() {
             </li>
           ))}
         </ol>
+        <Sections of={[STORY_RULES]} />
       </Article>
       <Onward title="Behind the story" links={[...EXTRA, { to: '/making', name: 'How the ship was built', note: 'Scripts, baked light and a phone that can keep up' }]} />
     </>

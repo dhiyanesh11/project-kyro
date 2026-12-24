@@ -9,7 +9,7 @@ export function vercelProblems(env: Record<string, string>, host: NodeJS.Process
   if (o.apiUrl) out.push('VITE_API_URL must be empty here: the website forwards /api to Render itself, which keeps log-ins working');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(env.VITE_CONTACT_EMAIL ?? '')) out.push('VITE_CONTACT_EMAIL is needed: the privacy page must say how to reach you');
   if (!env.VITE_TURNSTILE_SITE_KEY) out.push('VITE_TURNSTILE_SITE_KEY is needed (write off to run without the human check, on Render too)');
-  if (o.adsense) out.push('VITE_ADSENSE_CLIENT is not supported on Vercel. Ads need the Cloudflare setup in docs/DEPLOY.md');
+  if (o.ads) out.push('VITE_ADSENSE_CLIENT is not supported on Vercel. Ads need the Cloudflare setup in docs/DEPLOY.md');
   const csp = cspFor({ ...o, siteUrl: 'https://live' });
   if (!vercelJson.includes(JSON.stringify(csp).slice(1, -1))) out.push(`vercel.json has an old Content-Security-Policy. It should be:\n  ${csp}`);
   return out;

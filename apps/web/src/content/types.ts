@@ -2,6 +2,8 @@
 export interface Section {
   title: string;
   text: string[];
+  /** Shown under the text. The first cell of a row names it. */
+  table?: { head: string[]; rows: string[][] };
 }
 
 export interface Written {

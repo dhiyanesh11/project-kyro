@@ -4,6 +4,10 @@ import { dirname, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { exportPrivateJwk } from '../lib/tokens.js';
+import { fingerprint } from '../modules/dashboard/access.js';
+
+/** The owner's address, as a fingerprint. DASHBOARD_OWNER_EMAIL in api.env replaces it. */
+const OWNER = '613146e0fb10621ac58f91718bb0160ec8bfcb6d707b4f243c89565b15670e49';
 
 const bool = z
   .enum(['true', 'false', '1', '0', ''])
@@ -48,6 +52,7 @@ const EnvSchema = z.object({
   TURNSTILE_SECRET: optional,
   HIBP_CHECK: bool,
   EMAIL_DOMAIN_CHECK: bool,
+  DASHBOARD_OWNER_EMAIL: optional,
   LOGIN_CODE: z.enum(['new_device', 'always']).default('new_device'),
 });
 
@@ -82,6 +87,8 @@ export interface AppConfig {
   emailDomainCheck: boolean;
   /** Ask for an emailed code on every sign-in, not only on new devices. */
   codeOnEveryLogin: boolean;
+  /** Who runs the dashboard: see modules/dashboard/access.ts. */
+  dashboardOwner: string;
   /** Local development without a mail server: codes are shown on screen. */
   showCodes: boolean;
 }
@@ -156,6 +163,7 @@ export async function loadConfig(overrides: Record<string, string | undefined> =
     hibpCheck: env.HIBP_CHECK,
     emailDomainCheck: env.EMAIL_DOMAIN_CHECK,
     codeOnEveryLogin: env.LOGIN_CODE === 'always',
+    dashboardOwner: env.DASHBOARD_OWNER_EMAIL ? fingerprint(env.DASHBOARD_OWNER_EMAIL) : OWNER,
     showCodes: env.NODE_ENV === 'development' && !env.SMTP_HOST,
   };
 }

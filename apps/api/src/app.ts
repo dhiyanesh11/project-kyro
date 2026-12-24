@@ -11,6 +11,7 @@ import { MailRouter } from './lib/mailRouter.js';
 import { TokenService } from './lib/tokens.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { podRoutes } from './modules/pods/routes.js';
 import { PodService } from './modules/pods/service.js';
@@ -79,6 +80,7 @@ export async function buildApp(config: AppConfig, deps: { mailer?: Mailer } = {}
   await app.register(
     async (api) => {
       await api.register(authRoutes, { prefix: '/auth', ctx, cookies, pods });
+      await api.register(dashboardRoutes, { prefix: '/auth/control', ctx, cookies });
       await api.register(meRoutes, { prefix: '/me', ctx, cookies });
       await api.register(podRoutes, { prefix: '/pods', ctx, cookies, pods });
       await api.register(shipRoutes, { prefix: '/ship', ctx, cookies, ship, pods, stream });

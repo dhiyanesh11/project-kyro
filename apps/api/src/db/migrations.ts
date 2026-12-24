@@ -160,4 +160,21 @@ INSERT INTO settings (key, value, updated_at) SELECT 'boarding_seq', CAST(COALES
 CREATE INDEX devices_token ON devices(token_hash);
 `,
   },
+  {
+    version: 6,
+    name: 'dashboard_access',
+    sql: `
+-- People the owner lets into the dashboard. Addresses are locked like everyone else's.
+CREATE TABLE dashboard_access (
+  email_hash BLOB PRIMARY KEY,
+  email_enc BLOB NOT NULL,
+  added_at INTEGER NOT NULL
+) STRICT;
+-- Deleting your account removes everything we hold about you, this included.
+CREATE TRIGGER dashboard_access_gone AFTER DELETE ON users WHEN OLD.email_verified_at IS NOT NULL
+BEGIN
+  DELETE FROM dashboard_access WHERE email_hash = OLD.email_hash;
+END;
+`,
+  },
 ];

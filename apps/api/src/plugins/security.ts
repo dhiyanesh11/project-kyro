@@ -50,6 +50,11 @@ function requestOrigin(req: FastifyRequest): string | undefined {
   }
 }
 
+/** A page this server handed out itself (modules/dashboard). Browsers set both headers, so another site can't fake it. */
+function isOwnPage(req: FastifyRequest, origin: string): boolean {
+  return URL.canParse(origin) && new URL(origin).host === req.headers.host;
+}
+
 export default fp<{ config: AppConfig; cookies: Cookies }>(async (app: FastifyInstance, { config, cookies }) => {
   // Behind Vercel: only requests the website forwarded. The host's own health check stays open.
   const secret = config.proxySecret;
@@ -92,7 +97,7 @@ export default fp<{ config: AppConfig; cookies: Cookies }>(async (app: FastifyIn
   app.addHook('onRequest', async (req) => {
     if (!UNSAFE.has(req.method)) return;
     const origin = requestOrigin(req);
-    if (!origin || !config.webOrigins.includes(origin)) {
+    if (!origin || !(config.webOrigins.includes(origin) || isOwnPage(req, origin))) {
       throw new AppError(403, 'bad_origin', 'Request blocked.');
     }
     const header = req.headers['x-csrf-token'];

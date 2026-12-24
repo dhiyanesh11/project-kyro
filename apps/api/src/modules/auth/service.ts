@@ -23,7 +23,7 @@ const OTP_MAX_SENDS = 5;
 const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 const SESSION_ABSOLUTE_MS = 90 * 24 * 3600 * 1000;
 /** Two tabs refreshing at once is normal; treat a reuse inside this window as benign. */
-const REFRESH_RACE_GRACE_MS = 15 * 1000;
+export const REFRESH_RACE_GRACE_MS = 15 * 1000;
 
 export type RequestMeta = DeviceContext;
 
